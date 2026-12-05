@@ -1,0 +1,111 @@
+NAFSAN DOG R1 - fit and collision tests
+1. Printed parts
+  OK   chassis  is one solid piece  72.8 cm3, 1 piece(s)
+  OK   cover    is one solid piece  30.3 cm3, 1 piece(s)
+  OK   head     is one solid piece  21.9 cm3, 1 piece(s)
+  OK   thigh    is one solid piece  7.0 cm3, 1 piece(s)
+  OK   shin     is one solid piece  4.0 cm3, 1 piece(s)
+  OK   crank    is one solid piece  1.2 cm3, 1 piece(s)
+  OK   tail     is one solid piece  3.4 cm3, 1 piece(s)
+2. Fits
+  OK   hip servo FL fits its window in the side wall  overlap 0.00 mm3
+  OK   hip servo FL can be pushed in from outside  max overlap 0.00 mm3
+  OK   hip servo FL: case clear of the window, ears rest on the wall  gap 0.30 mm
+  OK   hip servo FL: both ear screws hit solid pilot holes
+  OK   hip servo FR fits its window in the side wall  overlap -0.00 mm3
+  OK   hip servo FR can be pushed in from outside  max overlap 0.00 mm3
+  OK   hip servo FR: case clear of the window, ears rest on the wall  gap 0.30 mm
+  OK   hip servo FR: both ear screws hit solid pilot holes
+  OK   hip servo RL fits its window in the side wall  overlap -0.00 mm3
+  OK   hip servo RL can be pushed in from outside  max overlap 0.00 mm3
+  OK   hip servo RL: case clear of the window, ears rest on the wall  gap 0.30 mm
+  OK   hip servo RL: both ear screws hit solid pilot holes
+  OK   hip servo RR fits its window in the side wall  overlap -0.00 mm3
+  OK   hip servo RR can be pushed in from outside  max overlap 0.00 mm3
+  OK   hip servo RR: case clear of the window, ears rest on the wall  gap 0.30 mm
+  OK   hip servo RR: both ear screws hit solid pilot holes
+  OK   knee servo fits the thigh window  overlap -0.00 mm3
+  OK   knee servo can be pushed in from the outer side  max overlap 0.00 mm3
+  OK   knee servo ears rest on the thigh  31.6 mm3 contact
+  OK   knee servo: both ear screws hit solid pilot holes
+  OK   neck servo fits the cover window  overlap -0.00 mm3
+  OK   neck servo can be lowered in from above  max overlap 0.00 mm3
+  OK   neck servo: both ear screws hit solid pilot holes
+  OK   hip horn in the thigh: fits its pocket  overlap 0.00 mm3
+  OK   hip horn in the thigh: no more than 0.45 mm play, locked against turning  turning 7 deg -> 21.9 mm3
+  OK   knee horn in the shin: fits its pocket  overlap 0.00 mm3
+  OK   knee horn in the shin: no more than 0.45 mm play, locked against turning  turning 7 deg -> 20.2 mm3
+  OK   neck horn fits the head pocket and is locked  overlap 0.00, turn 21.9 mm3
+  OK   hip horn screw reachable from outside (leg in calibration pose)
+  OK   knee horn screw reachable from outside
+  OK   neck horn screw reachable through the hole in the top of the head
+  OK   cover sits on the chassis
+  OK   cover screw (+60, +26): clearance hole over a solid tapped post
+  OK   cover screw (+60, -26): clearance hole over a solid tapped post
+  OK   cover screw (-60, +26): clearance hole over a solid tapped post
+  OK   cover screw (-60, -26): clearance hole over a solid tapped post
+  OK   TT motor fits under the roof  overlap 0.00 mm3
+  OK   TT shaft passes the roof hole with clearance  gap 1.89 mm
+  OK   motor screws pass the roof holes and the motor holes
+  OK   crank fits the D-shaft
+  OK   crank is locked on the shaft flats (shaft turned 12 deg hits)  4.91 mm3
+  OK   crank grips enough of the shaft  6.4 mm
+  OK   crank turns clear of the roof recess  gap 0.60 mm
+  OK   crank pin runs in the tail slot for a full turn  worst overlap 0.00 mm3
+  OK   the slot drives the tail (0.6 mm of play at most)  min 2.36 mm3
+  OK   tail lever clears the roof and the pivot boss  gap 0.20 mm
+  OK   tail wags far enough  +-19.5 deg
+  OK   tail turns freely on the pivot screw
+  OK   pivot screw (M3 x 10) grips the boss  5.8 mm
+  OK   HC-SR04 (with plugs) slides into the head from behind  max overlap 0.00 mm3
+  OK   HC-SR04 stops against the 4 pads (0.5 mm further hits)  23.46 mm3
+  OK   HC-SR04 is held sideways and up/down (0.8 mm any way hits)  min 33.58 mm3
+  OK   eyes stick out of the face  5.1 mm
+  OK   zip tie passes through both side slots
+  OK   zip tie presses on the back of the board
+3. Assembled robot
+  OK   assembled robot (60 x 56 mm board): no clashes between body, cover, servos, motor, battery, boards, screws
+  OK   board clears the parts hanging under the roof (60 x 56 mm board)  1.9 mm
+  OK   assembled robot (69 x 54 mm board): no clashes between body, cover, servos, motor, battery, boards, screws
+  OK   board clears the parts hanging under the roof (69 x 54 mm board)  2.0 mm
+  OK   assembled robot (53 x 42 mm board): no clashes between body, cover, servos, motor, battery, boards, screws
+  OK   board clears the parts hanging under the roof (53 x 42 mm board)  1.8 mm
+  OK   switch sits in the roof hole (only its rim touches the roof)
+4. Motion (whole firmware range)
+  OK   leg FL: whole range (70 poses) clear of the body, its own servos and parts  worst 0.00 mm3 
+  OK   leg FR: whole range (70 poses) clear of the body, its own servos and parts  worst 0.00 mm3 
+  OK   leg RL: whole range (52 poses) clear of the body, its own servos and parts  worst 0.00 mm3 
+  OK   leg RR: whole range (52 poses) clear of the body, its own servos and parts  worst 0.00 mm3 
+  OK   legs FL and RL never touch (44 x 34 pose combinations)  worst 0.00 mm3 
+  OK   legs FR and RR never touch (44 x 34 pose combinations)  worst 0.00 mm3 
+  OK   legs FL and FR never touch (44 x 44 pose combinations)  worst 0.00 mm3 
+  OK   legs RL and RR never touch (34 x 34 pose combinations)  worst 0.00 mm3 
+  OK   head turns -70..+70 deg without touching anything  worst 0.00 mm3
+  OK   tail wags without touching the body, head, screws or switch  worst 0.00 mm3
+5. Standing, walking and the sketch
+  OK   all 4 feet on the ground in the standing pose  foot z = -54.00
+  OK   battery, body and knees clear the ground when standing  30.1 mm
+  OK   feet straight under the hips
+  OK   sketch L1 = 45 (same as the model)  sketch has 45.0
+  OK   sketch L2 = 50 (same as the model)  sketch has 50.0
+  OK   sketch STAND_H = 74 (same as the model)  sketch has 74.0
+  OK   sketch HIP_MIN = -85 (same as the model)  sketch has -85.0
+  OK   sketch HIP_MAX = 30 (same as the model)  sketch has 30.0
+  OK   sketch REAR_HIP_MAX = -10 (same as the model)  sketch has -10.0
+  OK   sketch KNEE_MIN = 20 (same as the model)  sketch has 20.0
+  OK   sketch KNEE_MAX = 160 (same as the model)  sketch has 160.0
+  OK   sketch SHIN_MIN = 0 (same as the model)  sketch has 0.0
+  OK   sketch SHIN_MAX = 150 (same as the model)  sketch has 150.0
+  OK   sketch REAR_SHIN_MAX = 70 (same as the model)  sketch has 70.0
+  OK   sketch PAN_MIN = -70 (same as the model)  sketch has -70.0
+  OK   sketch PAN_MAX = 70 (same as the model)  sketch has 70.0
+  OK   walking gait (F legs: stride up to +-26 mm, lift 18 mm, every body height) inside the tested range  thigh -77..-9, knee 50..120
+  OK   walking gait (R legs: stride up to +-26 mm, lift 18 mm, every body height) inside the tested range  thigh -80..-13, knee 46..119
+  OK   feet never asked to reach further than the leg can  87.3 mm
+  OK   all 44 trick key-frames (sit, lie, paw, bow, dance ...) inside the tested range
+  OK   sitting: the body tilts nose-up and the rear stays off the floor  16.7 deg, lowest point 3.9 mm up
+  OK   lying down: the belly (battery) comes down to the floor  0.0 mm
+  OK   giving the paw: body centre stays inside the 3 standing feet  margin 6.0 mm
+
+102/102 checks passed
+ALL CHECKS PASSED
