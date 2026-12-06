@@ -19,6 +19,14 @@ BROWSERS = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 LANDSCAPE = {"Images/dog_2D_design_sheet.png", "Images/dog_wiring_diagram.png", "Images/guide/guide_00_parts_map.png"}
 
 
+REPO = "https://github.com/sayem72936/Nafsan-Dog-Robot-R1/blob/main/"
+
+
+def repo_url(href):
+    """Links to files of this project open them on GitHub (relative links do not work in a PDF)."""
+    return href if re.match(r"^(https?:|#|mailto:)", href) else REPO + href.replace(" ", "%20")
+
+
 def img_src(path):
     with open(os.path.join(ROOT, path), "rb") as f:
         return "data:image/png;base64," + base64.b64encode(f.read()).decode()
@@ -29,7 +37,7 @@ def inline(s):
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"!\[(.*?)\]\((.+?)\)", lambda m: f'<img class="cell" src="{img_src(m.group(2))}" alt="{m.group(1)}">', s)
-    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: f'<a href="{repo_url(m.group(2))}">{m.group(1)}</a>', s)
     s = re.sub(r'(?<!href=")(https?://[^\s<)"]+)', r'<a href="\1">\1</a>', s)
     return s
 

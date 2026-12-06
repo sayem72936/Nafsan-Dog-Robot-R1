@@ -11,13 +11,20 @@ eyes in its head) and is driven from an **Android phone over Bluetooth**.
 Everything is made from basic hobby parts: SG90 / MG90S servos, a TT motor, an HC-05, an HC-SR04,
 2 × 18650 cells and a 5 V buck converter.
 
+![The dog trotting with its tail wagging (from the animation)](Images/dog_animation_preview.gif)
+
+**▶ Watch the 3D animation:** [Images/dog_animation.mp4](Images/dog_animation.mp4) (72 s). It starts with the
+electronics kit, puts the dog together, then shows the trot with a wagging tail, turning, the walk gait, sit,
+give paw, play bow, dance, push-ups, look around, lie down, auto avoid and follow me. The legs, head and tail
+are driven by a copy of the Arduino sketch, so it moves exactly as the real dog does.
+
 | Folder | What's inside |
 |---|---|
 | `STL/` | **The print files: 2 beds for a 200 × 200 mm printer**, already laid out in print orientation, plus previews. `STL/single_parts/` has each part alone, for reprints or smaller printers. |
-| `CAD/` | Parametric source (Python). `dog_generator.py` = the parts, `check_fit.py` = fit and collision tests, `bed_layouts.py` = print beds. `check_fit_report.txt` = the latest test result. |
+| `CAD/` | Parametric source (Python). `dog_generator.py` = the parts, `check_fit.py` = fit and collision tests, `bed_layouts.py` = print beds, `kit_models.py` = true-colour models of the electronics, `animate.py` = the 3D animation. `check_fit_report.txt` = the latest test result. |
 | `Arduino/NafsanDogR1/` | Arduino Nano sketch. It compiles cleanly: 16.1 KB flash (52 %), 533 B RAM. |
 | `PhoneApp/NafsanDog_Controller.aia` | Android controller app (MIT App Inventor project). `build_aia.py` regenerates it. |
-| `Images/` | Rendered views, bed previews, the 2D design sheet (`dog_2D_design_sheet.png` / `.svg`), the wiring diagram (`dog_wiring_diagram.png` / `.svg`) and the step-by-step assembly pictures (`guide/`). |
+| `Images/` | Rendered views, the electronics kit (`dog_electronics_kit.png`), bed previews, the 2D design sheet (`dog_2D_design_sheet.png` / `.svg`), the wiring diagram (`dog_wiring_diagram.png` / `.svg`), the step-by-step assembly pictures (`guide/`) and the 3D animation (`dog_animation.mp4`). |
 | `Nafsan Dog Robot R1 - Build Guide.pdf` | **This guide as a printable PDF**, with all the pictures. `CAD/build_guide_pdf.py` rebuilds it after you edit this README. |
 
 ---
@@ -56,6 +63,10 @@ All views to scale with the main dimensions, and every part numbered (`Images/do
 ![2D design sheet](Images/dog_2D_design_sheet.png)
 
 ## 2. Parts list
+
+All the electronics, drawn to scale with the colours and markings of the real parts:
+
+![The electronics kit](Images/dog_electronics_kit.png)
 
 | Qty | Part | Notes |
 |---|---|---|
@@ -394,6 +405,8 @@ python bed_layouts.py          # print beds -> STL/
 python design_sheet.py         # 2D design sheet -> Images/
 python dog_wiring.py           # wiring diagram -> Images/
 python assembly_guide.py       # step-by-step pictures -> Images/guide/ (a few minutes)
+python kit_photo.py            # electronics kit picture -> Images/dog_electronics_kit.png
+python animate.py              # 3D animation -> Images/dog_animation.mp4 + .gif (about 1 hour, needs ffmpeg)
 python build_guide_pdf.py      # this README -> "Nafsan Dog Robot R1 - Build Guide.pdf" (needs Chrome or Edge)
 cd ../PhoneApp
 python build_aia.py            # phone app -> NafsanDog_Controller.aia

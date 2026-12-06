@@ -7,3 +7,6 @@ Thumbs.db
 .dropbox.attr
 .claude/
 CAD/build/
+CAD/_frames/
+CAD/_kit_frame.png
+Images/anim_test/
