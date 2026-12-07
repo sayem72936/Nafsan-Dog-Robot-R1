@@ -133,6 +133,13 @@ your slicer allows per-object settings). No supports, no brim needed.
 
 ![the dog in blue, orange and translucent](Images/dog_colours.png)
 
+**Multi-colour printer with a 220 × 220 mm bed?** `STL/by_colour/ALL_COLOURS_220mm/` puts all 13 parts on one
+plate as **3 STL files, one per colour** (blue, orange, translucent), all sharing the same coordinates, plus the same plate as one `.3mf`.
+Load the 3 STLs together as one object with multiple parts, then give each part its filament
+(see [STL/by_colour/README.md](STL/by_colour/README.md)).
+
+![all colours on one 220 mm plate](Images/plate_220_all_colours.png)
+
 Each part is also there on its own. With a multi-material printer, `STL/by_colour/multicolour_inlays/` adds
 2-colour details: blue roof lettering, a blue nose and mouth, and an orange name under the chassis. Load each part
 together with its `_INLAY` file as one object (see [STL/by_colour/README.md](STL/by_colour/README.md)).

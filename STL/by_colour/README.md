@@ -22,6 +22,29 @@ The translucent roof lets the LEDs of the Arduino and the HC-05 glow through. PE
 
 Each colour folder also has each part on its own (`…_x4` = print 4), for reprints.
 
+## All three colours on one 220 × 220 mm plate (multi-colour printer)
+
+`ALL_COLOURS_220mm/` has every part, all 13 of them, on **one 220 × 220 mm plate**: layout 210 × 202 mm, 5 mm edge margin,
+parts at least 8 mm apart. There are **3 STL files, one per colour**. They share the same coordinates, so the parts land in place:
+
+| File | Filament | Parts |
+|---|---|---|
+| `NAFSAN_DOG_PLATE_220_BLUE_parts.stl` | blue | chassis, 4 thighs, tail crank |
+| `NAFSAN_DOG_PLATE_220_ORANGE_parts.stl` | orange | head, 4 shins, tail |
+| `NAFSAN_DOG_PLATE_220_TRANSLUCENT_parts.stl` | translucent | roof cover |
+| `NAFSAN_DOG_PLATE_220_3_colours.3mf` | all three | the same plate in one file, an object per colour (easiest to load) |
+
+![all colours on one 220 mm plate](ALL_COLOURS_220mm/preview_plate_220_all_colours.png)
+
+Load the three STLs **together, as one object with multiple parts**, so the slicer keeps the layout:
+
+- **Bambu Studio / OrcaSlicer / PrusaSlicer:** select all 3 STLs in one go, then answer **Yes** to "load as a single object with multiple parts". Then give each part its filament (blue, orange, translucent).
+- **Cura:** open the 3 STLs, select them all and use **Merge** (Ctrl+Alt+G). This puts them back at their shared coordinates. Then set an extruder per part.
+- Or open the `.3mf` file. It comes in already placed on a 220 mm bed, one object per colour.
+
+Each colour only changes on layers where that colour has parts. A single-colour printer can't print this plate,
+so use the three separate colour plates above instead: they also fit 220 × 220 mm.
+
 ## Multi-colour details (optional: AMS, MMU, IDEX or a manual filament change)
 
 ![inlays](multicolour_inlays/preview_inlays.png)

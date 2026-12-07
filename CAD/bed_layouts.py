@@ -30,7 +30,8 @@ def size(m):
     return bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]
 
 
-def check(name, parts):
+def check(name, parts, bed=None):
+    bed = bed or BED
     for i in range(len(parts)):
         for j in range(i + 1, len(parts)):
             (na, a), (nb, b) = parts[i], parts[j]
@@ -39,7 +40,7 @@ def check(name, parts):
             assert gap >= GAP - 0.01, f"{name}: {na} and {nb} only {gap:.1f} mm apart"
     allb = g.union([p for _, p in parts]).bounding_box()
     w, d, h = allb[3] - allb[0], allb[4] - allb[1], allb[5] - allb[2]
-    assert w <= BED - 2 * MARGIN and d <= BED - 2 * MARGIN, f"{name}: {w:.0f} x {d:.0f} mm is too big"
+    assert w <= bed - 2 * MARGIN and d <= bed - 2 * MARGIN, f"{name}: {w:.0f} x {d:.0f} mm is too big"
     assert abs(allb[2]) < 1e-6, f"{name}: not on the bed"
     print(f"  {name}: {len(parts)} parts, layout {w:.0f} x {d:.0f} x {h:.0f} mm, parts >= {GAP:.0f} mm apart  OK")
     return w, d, h
