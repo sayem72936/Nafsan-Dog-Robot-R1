@@ -20,8 +20,8 @@ are driven by a copy of the Arduino sketch, so it moves exactly as the real dog 
 
 | Folder | What's inside |
 |---|---|
-| `STL/` | **The print files: 2 beds for a 200 × 200 mm printer**, already laid out in print orientation, plus previews. `STL/single_parts/` has each part alone, for reprints or smaller printers. |
-| `CAD/` | Parametric source (Python). `dog_generator.py` = the parts, `check_fit.py` = fit and collision tests, `bed_layouts.py` = print beds, `kit_models.py` = true-colour models of the electronics, `animate.py` = the 3D animation. `check_fit_report.txt` = the latest test result. |
+| `STL/` | **The print files: 2 beds for a 200 × 200 mm printer**, already laid out in print orientation, plus previews. `STL/single_parts/` has each part alone, for reprints or smaller printers. `STL/by_colour/` has the same parts sorted by filament colour (one bed per colour) plus multi-colour inlays. |
+| `CAD/` | Parametric source (Python). `dog_generator.py` = the parts, `check_fit.py` = fit and collision tests, `bed_layouts.py` = print beds, `colour_parts.py` = print files by colour, `kit_models.py` = true-colour models of the electronics, `animate.py` = the 3D animation. `check_fit_report.txt` = the latest test result. |
 | `Arduino/NafsanDogR1/` | Arduino Nano sketch. It compiles cleanly: 16.1 KB flash (52 %), 533 B RAM. |
 | `PhoneApp/NafsanDog_Controller.aia` | Android controller app (MIT App Inventor project). `build_aia.py` regenerates it. |
 | `Images/` | Rendered views, the electronics kit (`dog_electronics_kit.png`), bed previews, the 2D design sheet (`dog_2D_design_sheet.png` / `.svg`), the wiring diagram (`dog_wiring_diagram.png` / `.svg`), the step-by-step assembly pictures (`guide/`) and the 3D animation (`dog_animation.mp4`). |
@@ -116,6 +116,25 @@ your slicer allows per-object settings). No supports, no brim needed.
 - The head prints face down: the eye holes and the engraved nose are on the first layer.
 - The "NAFSAN / DOG R1" lettering is engraved 0.8 mm into the roof. Fill it with white paint or a paint marker.
 - Smaller printer? Use `STL/single_parts/` (the biggest part, the chassis, is 128 × 66 mm).
+
+### Printing by colour (two-colour dog, no filament swaps)
+
+`STL/by_colour/` has the same parts sorted by colour, one bed per filament, both inside 200 × 200 mm:
+
+| File | Colour | On the bed |
+|---|---|---|
+| `ORANGE/NAFSAN_DOG_BED_ORANGE_cover_head_4shins_tail.stl` | orange | roof cover + head + 4 shins + tail |
+| `DARK_GREY/NAFSAN_DOG_BED_DARK_GREY_chassis_4thighs_crank.stl` | dark grey | chassis + 4 thighs + tail crank |
+
+| Orange bed | Dark grey bed |
+|---|---|
+| ![orange bed](Images/bed_orange_layout.png) | ![dark grey bed](Images/bed_dark_grey_layout.png) |
+
+Each part is also there on its own. With a multi-material printer, `STL/by_colour/multicolour_inlays/` adds
+2-colour details: the roof lettering, the nose and mouth, and the name under the chassis. Load each part together
+with its `_INLAY` file as one object (see [STL/by_colour/README.md](STL/by_colour/README.md)).
+
+![multi-colour inlays](Images/multicolour_inlays.png)
 
 ## 4. Measure first (2 minutes with calipers)
 
@@ -402,6 +421,7 @@ pip install manifold3d numpy pillow
 python dog_generator.py        # parts + pictures (CAD/build, Images)
 python check_fit.py            # must end with "ALL CHECKS PASSED"
 python bed_layouts.py          # print beds -> STL/
+python colour_parts.py         # print files by colour -> STL/by_colour/
 python design_sheet.py         # 2D design sheet -> Images/
 python dog_wiring.py           # wiring diagram -> Images/
 python assembly_guide.py       # step-by-step pictures -> Images/guide/ (a few minutes)
