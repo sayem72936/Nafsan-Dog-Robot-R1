@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""NAFSAN DOG R1 - the printed parts sorted by filament colour (one print bed per colour = no filament swaps).
+"""NAFSAN DOG R1 - the printed parts sorted by filament colour: ONE PLATE PER COLOUR (no filament swaps).
 
-  ORANGE     roof cover + head + 4 shins + tail          -> STL/by_colour/ORANGE/
-  DARK GREY  chassis + 4 thighs + tail crank             -> STL/by_colour/DARK_GREY/
-  inlays     optional 2-colour details for multi-material printers (AMS / MMU / IDEX)
-             -> STL/by_colour/multicolour_inlays/
-             * roof text "NAFSAN / DOG R1"  (dark grey, fills the engraving in the orange cover)
-             * nose + mouth on the head     (dark grey, fills the engraving in the orange head)
-             * "NAFSAN" under the chassis   (orange, fills the engraving in the dark grey chassis)
-             Each inlay file has the same coordinates as its part file: load both into the slicer as ONE
-             object with two parts, then give each part its filament.
+  BLUE         chassis + 4 thighs + tail crank          -> STL/by_colour/BLUE/
+  ORANGE       head + 4 shins + tail                    -> STL/by_colour/ORANGE/
+  TRANSLUCENT  roof cover (the board LEDs glow through) -> STL/by_colour/TRANSLUCENT/
+  inlays       optional 2-colour details for multi-material printers (AMS / MMU / IDEX)
+               -> STL/by_colour/multicolour_inlays/
+               * roof text "NAFSAN / DOG R1"  (blue, fills the engraving in the translucent cover)
+               * nose + mouth on the head     (blue, fills the engraving in the orange head)
+               * "NAFSAN" under the chassis   (orange, fills the engraving in the blue chassis)
+               Each inlay file has the same coordinates as its part file: load both into the slicer as ONE
+               object with two parts, then give each part its filament.
 
-The existing files in STL/ and STL/single_parts/ are not touched.
-Run: python colour_parts.py   (after bed_layouts.py)
+Want other colours? Change COLOUR (part -> filament) below; every plate is packed automatically.
+The files in STL/ and STL/single_parts/ are not touched.
+Run: python colour_parts.py
 """
 import os
 import shutil
@@ -21,65 +23,104 @@ import bed_layouts as b
 import dog_generator as g
 
 OUT = os.path.join(b.OUT, "by_colour")
-DIRS = {"ORANGE": os.path.join(OUT, "ORANGE"), "DARK_GREY": os.path.join(OUT, "DARK_GREY"),
-        "inlays": os.path.join(OUT, "multicolour_inlays")}
-COLOUR = {"cover": "ORANGE", "head": "ORANGE", "shin": "ORANGE", "tail": "ORANGE",
-          "chassis": "DARK_GREY", "thigh": "DARK_GREY", "crank": "DARK_GREY"}
-RGB = {"ORANGE": g.ORANGE, "DARK_GREY": g.DARK}
-FILES = {"cover": "02_roof_cover_x1", "head": "03_head_x1_face_down", "shin": "05_shin_x4", "tail": "07_tail_x1",
-         "chassis": "01_chassis_x1", "thigh": "04_thigh_x4", "crank": "06_tail_crank_x1"}
+COLOUR = {"chassis": "BLUE", "thigh": "BLUE", "crank": "BLUE",
+          "head": "ORANGE", "shin": "ORANGE", "tail": "ORANGE",
+          "cover": "TRANSLUCENT"}
+INLAY_COLOUR = {"cover": "BLUE", "head": "BLUE", "chassis": "ORANGE"}
+RGB = {"BLUE": (28, 82, 178), "ORANGE": g.ORANGE, "TRANSLUCENT": (218, 228, 234)}   # translucent drawn frosted
+COUNT = {"thigh": 4, "shin": 4}
+FILES = {"chassis": "01_chassis_x1", "cover": "02_roof_cover_x1", "head": "03_head_x1_face_down",
+         "thigh": "04_thigh_x4", "shin": "05_shin_x4", "crank": "06_tail_crank_x1", "tail": "07_tail_x1"}
+COLOURS = list(dict.fromkeys(COLOUR.values()))
+DIRS = {c: os.path.join(OUT, c) for c in COLOURS}
+DIRS["inlays"] = os.path.join(OUT, "multicolour_inlays")
 
 
 def inlays():
-    """{part: (inlay mesh in the part's print position, inlay colour)} - the exact engraved volumes."""
+    """{part: inlay mesh in the part's print position} - the exact engraved volumes."""
     out = {}
     badge = g.roof_badge()
     if badge is not None:                                     # cover is printed roof-up, shifted by -WALL_H
-        out["cover"] = (g.extrude(badge, g.TOP - g.ENGRAVE, g.TOP).translate((0, 0, -g.WALL_H)), "DARK_GREY")
+        out["cover"] = g.extrude(badge, g.TOP - g.ENGRAVE, g.TOP).translate((0, 0, -g.WALL_H))
     nose = g.hull2(g.circle(-3.2, 13.5, 2.2), g.circle(3.2, 13.5, 2.2), g.circle(0, 10.0, 1.8))
     mouth = g.hull2(g.circle(0, 9.0, 0.6), g.circle(0, 5.5, 0.6))
     face = g.extrude_x(nose + mouth, g.HEAD_XF - g.ENGRAVE, g.HEAD_XF)
     hd = g.head().rotate((0, 90, 0))                          # same move as bed_layouts.print_parts()
-    out["head"] = (face.rotate((0, 90, 0)).translate((0, 0, -hd.bounding_box()[2])), "DARK_GREY")
+    out["head"] = face.rotate((0, 90, 0)).translate((0, 0, -hd.bounding_box()[2]))
     fb = g.floor_badge()
     if fb is not None:                                        # chassis is printed floor-down: first layers
-        out["chassis"] = (g.extrude(fb, 0.0, g.ENGRAVE * 0.75), "ORANGE")
+        out["chassis"] = g.extrude(fb, 0.0, g.ENGRAVE * 0.75)
     return out
 
 
-def bed_orange(P):
-    """Cover + head on the bottom row; 4 shins (standing in a row) + tail above."""
-    half = (b.BED - 2 * b.MARGIN) / 2
-    shin = P["shin"].rotate((0, 0, 90))
-    cw, cd, _ = b.size(P["cover"])
-    hw, hdp, _ = b.size(P["head"])
-    sw, sd, _ = b.size(shin)
-    row1 = max(cd, hdp)
-    y0 = -(row1 + b.GAP + sd) / 2
-    parts = [("cover", b.place(P["cover"], -half, y0)),
-             ("head", b.place(P["head"], -half + cw + b.GAP, y0))]
-    y1 = y0 + row1 + b.GAP
-    for i in range(4):
-        parts.append((f"shin {i + 1}", b.place(shin, -half + i * (sw + b.GAP), y1)))
-    parts.append(("tail", b.place(P["tail"], -half + 4 * (sw + b.GAP), y1)))
-    return parts
+def shelf(pieces):
+    """Rows left to right, deepest first. pieces: [(name, mesh)]. Returns placed pieces or None if too big."""
+    lim = b.BED - 2 * b.MARGIN
+    pieces = sorted(pieces, key=lambda p: -b.size(p[1])[1])
+    out, x, y, row_d = [], 0.0, 0.0, 0.0
+    for n, m in pieces:
+        w, d, _ = b.size(m)
+        if x > 0 and x + w > lim:
+            x, y, row_d = 0.0, y + row_d + b.GAP, 0.0
+        if x + w > lim or y + d > lim:
+            return None
+        out.append((n, b.place(m, x, y)))
+        x, row_d = x + w + b.GAP, max(row_d, d)
+    return out
 
 
-def bed_dark(P):
-    """Chassis + tail crank on the bottom row; 4 thighs (2 x 2) above."""
-    half = (b.BED - 2 * b.MARGIN) / 2
-    cw, cd, _ = b.size(P["chassis"])
-    tw, td, _ = b.size(P["thigh"])
-    y0 = -(cd + b.GAP + 2 * td + b.GAP) / 2
-    parts = [("chassis", b.place(P["chassis"], -half, y0)),
-             ("crank", b.place(P["crank"], -half + cw + b.GAP, y0))]
-    for i in range(4):
-        parts.append((f"thigh {i + 1}", b.place(P["thigh"], -half + (i % 2) * (tw + b.GAP),
-                                                y0 + cd + b.GAP + (i // 2) * (td + b.GAP))))
-    return parts
+def plate(P, colour):
+    """All parts of one colour on one 200 x 200 plate: tries each part turned 0 / 90 deg, keeps the tightest."""
+    names = [n for n in FILES if COLOUR[n] == colour]
+    best = None
+    for mask in range(2 ** len(names)):
+        pieces = []
+        for i, n in enumerate(names):
+            m = P[n].rotate((0, 0, 90)) if mask >> i & 1 else P[n]
+            for k in range(COUNT.get(n, 1)):
+                pieces.append((f"{n} {k + 1}" if COUNT.get(n, 1) > 1 else n, m))
+        laid = shelf(pieces)
+        if laid is None:
+            continue
+        bb = g.union([m for _, m in laid]).bounding_box()
+        score = max(bb[3] - bb[0], bb[4] - bb[1]) + 0.01 * (bb[3] - bb[0]) * (bb[4] - bb[1])
+        if best is None or score < best[0]:
+            best = (score, laid)
+    assert best is not None, f"{colour}: does not fit one {b.BED:.0f} mm plate"
+    return b.centre(best[1])
+
+
+def dog_in_colours(path):
+    """Finished robot with the printed parts in the plate colours (translucent drawn frosted)."""
+    saved = dict(g.PART_COL)
+    g.PART_COL.update({n: RGB[c] for n, c in COLOUR.items()})  # printed parts only, looked up by name
+    try:
+        items = g.assembly_items()
+    finally:
+        g.PART_COL.clear()
+        g.PART_COL.update(saved)
+    items[0] = (items[0][0], RGB[COLOUR["chassis"]])            # assembly_items order: chassis, cover, ...
+    items[1] = (items[1][0], RGB[COLOUR["cover"]])
+    g.render(g.ground(items), path, az=-35, el=24)
+
+
+def render_plate(parts, colours, path):
+    """Like bed_layouts.render_bed, on a dark textured-PEI plate so every filament colour shows."""
+    plate = g.box(-b.BED / 2, b.BED / 2, -b.BED / 2, b.BED / 2, -1.2, -0.2)
+    g.render([(plate, (62, 64, 70))] + [(p, colours[n.split()[0]]) for n, p in parts], path,
+             az=-35, el=50, W=1200, Hh=900)
 
 
 def main():
+    for root, _, files in os.walk(OUT):                       # start clean (old colour sets)
+        for f in files:
+            if f.endswith((".stl", ".png")):
+                os.remove(os.path.join(root, f))
+        if root != OUT and not os.listdir(root):
+            try:
+                os.rmdir(root)
+            except OSError:
+                pass                                          # (a sync tool may hold an empty folder)
     for d in DIRS.values():
         os.makedirs(d, exist_ok=True)
     P = b.print_parts()
@@ -87,44 +128,42 @@ def main():
 
     print("Single parts by colour:")
     for n, fn in FILES.items():
-        col = COLOUR[n]
-        g.save_stl(P[n], f"{col}_{fn}.stl", DIRS[col])
+        g.save_stl(P[n], f"{COLOUR[n]}_{fn}.stl", DIRS[COLOUR[n]])
     print("Multi-colour inlays:")
-    for n, (m, col) in INL.items():
-        base = f"{COLOUR[n]}_{FILES[n]}.stl"
-        g.save_stl(P[n], base, DIRS["inlays"])
-        g.save_stl(m, f"{col}_{FILES[n]}_INLAY.stl", DIRS["inlays"])
+    for n, m in INL.items():
+        g.save_stl(P[n], f"{COLOUR[n]}_{FILES[n]}.stl", DIRS["inlays"])
+        g.save_stl(m, f"{INLAY_COLOUR[n]}_{FILES[n]}_INLAY.stl", DIRS["inlays"])
 
     colours = {n: RGB[c] for n, c in COLOUR.items()}
-    print("Print beds by colour:")
-    for col, parts, stl in (
-            ("ORANGE", bed_orange(P), "NAFSAN_DOG_BED_ORANGE_cover_head_4shins_tail.stl"),
-            ("DARK_GREY", bed_dark(P), "NAFSAN_DOG_BED_DARK_GREY_chassis_4thighs_crank.stl")):
-        parts = b.centre(parts)
-        b.check(f"BED {col}", parts)
-        g.save_stl(g.union([p for _, p in parts]), stl, DIRS[col])
-        png = os.path.join(g.IMG_DIR, f"bed_{col.lower()}_layout.png")
-        b.render_bed(parts, colours, png)
-        shutil.copy2(png, os.path.join(DIRS[col], f"preview_bed_{col.lower()}.png"))
+    print("One plate per colour:")
+    for col in COLOURS:
+        parts = plate(P, col)
+        b.check(f"PLATE {col}", parts)
+        what = "_".join(f"{COUNT[n]}{n}s" if n in COUNT else n for n in FILES if COLOUR[n] == col)
+        g.save_stl(g.union([m for _, m in parts]), f"NAFSAN_DOG_PLATE_{col}_{what}.stl", DIRS[col])
+        png = os.path.join(g.IMG_DIR, f"plate_{col.lower()}.png")
+        render_plate(parts, colours, png)
+        shutil.copy2(png, os.path.join(DIRS[col], f"preview_plate_{col.lower()}.png"))
 
-    # preview of the 2-colour details (cover, head, chassis underside) with their inlays in place
+    # 2-colour details (cover, head, chassis underside) with their inlays in place
     items, x = [], -110.0
     for n in ("cover", "head", "chassis"):
         if n not in INL:
             continue
-        m = P[n]
+        m, inl = P[n], INL[n]
         if n == "chassis":                                     # show the underside
-            m = m.rotate((180, 0, 0))
+            m, inl = m.rotate((180, 0, 0)), inl.rotate((180, 0, 0))
         bb = m.bounding_box()
         T = (x - bb[0], -(bb[1] + bb[4]) / 2, -bb[2])
-        inl, col = INL[n]
-        if n == "chassis":
-            inl = inl.rotate((180, 0, 0))
-        items += [(m.translate(T), RGB[COLOUR[n]]), (inl.translate(T), RGB[col])]
+        items += [(m.translate(T), RGB[COLOUR[n]]), (inl.translate(T), RGB[INLAY_COLOUR[n]])]
         x += bb[3] - bb[0] + 12
     png = os.path.join(g.IMG_DIR, "multicolour_inlays.png")
     g.render(items, png, az=-30, el=55, W=1400, Hh=800)
     shutil.copy2(png, os.path.join(DIRS["inlays"], "preview_inlays.png"))
+
+    png = os.path.join(g.IMG_DIR, "dog_colours.png")
+    dog_in_colours(png)
+    shutil.copy2(png, os.path.join(OUT, "preview_finished_dog_colours.png"))
 
 
 if __name__ == "__main__":
