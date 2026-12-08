@@ -20,7 +20,7 @@ are driven by a copy of the Arduino sketch, so it moves exactly as the real dog 
 
 | Folder | What's inside |
 |---|---|
-| `STL/` | **The print files: 2 beds for a 200 × 200 mm printer**, already laid out in print orientation, plus previews. `STL/single_parts/` has each part alone, for reprints or smaller printers. `STL/by_colour/` = one plate per colour (blue, orange, translucent) for quick printing, plus multi-colour inlays. |
+| `STL/` | **The print files: 2 beds for a 200 × 200 mm printer**, already laid out in print orientation, plus previews. `STL/single_parts/` has each part alone, for reprints or smaller printers. `STL/by_colour/ALL_COLOURS_220mm/` = all parts on one 220 × 220 mm layout as 3 STLs, one per colour (blue, orange, translucent). |
 | `CAD/` | Parametric source (Python). `dog_generator.py` = the parts, `check_fit.py` = fit and collision tests, `bed_layouts.py` = print beds, `colour_parts.py` = print files by colour, `kit_models.py` = true-colour models of the electronics, `animate.py` = the 3D animation. `check_fit_report.txt` = the latest test result. |
 | `Arduino/NafsanDogR1/` | Arduino Nano sketch. It compiles cleanly: 16.1 KB flash (52 %), 533 B RAM. |
 | `PhoneApp/NafsanDog_Controller.aia` | Android controller app (MIT App Inventor project). `build_aia.py` regenerates it. |
@@ -117,32 +117,23 @@ your slicer allows per-object settings). No supports, no brim needed.
 - The "NAFSAN / DOG R1" lettering is engraved 0.8 mm into the roof. Fill it with white paint or a paint marker.
 - Smaller printer? Use `STL/single_parts/` (the biggest part, the chassis, is 128 × 66 mm).
 
-### Quick printing: one plate per colour (blue, orange, translucent)
+### Printing in three colours (blue, orange, translucent) on a 220 × 220 mm bed
 
-`STL/by_colour/` has every part of one colour on **one plate**, so there's no filament swap. Each plate fits 200 × 200 mm:
+`STL/by_colour/ALL_COLOURS_220mm/` has all 13 parts on one 220 × 220 mm layout, saved as **3 STL files, one per colour**:
 
-| Colour | Plate file | Parts |
-|---|---|---|
-| Blue | `BLUE/NAFSAN_DOG_PLATE_BLUE_chassis_4thighs_crank.stl` | chassis + 4 thighs + tail crank |
-| Orange | `ORANGE/NAFSAN_DOG_PLATE_ORANGE_head_4shins_tail.stl` | head + 4 shins + tail |
-| Translucent | `TRANSLUCENT/NAFSAN_DOG_PLATE_TRANSLUCENT_cover.stl` | roof cover (the board LEDs glow through) |
+| Print | Filament | File | Parts |
+|---|---|---|---|
+| 1 | Blue | `NAFSAN_DOG_PLATE_220_BLUE_parts.stl` | chassis + 4 thighs + tail crank |
+| 2 | Orange | `NAFSAN_DOG_PLATE_220_ORANGE_parts.stl` | head + 4 shins + tail |
+| 3 | Translucent | `NAFSAN_DOG_PLATE_220_TRANSLUCENT_parts.stl` | roof cover (the board LEDs glow through) |
 
-| Blue | Orange | Translucent |
-|---|---|---|
-| ![blue plate](Images/plate_blue.png) | ![orange plate](Images/plate_orange.png) | ![translucent plate](Images/plate_translucent.png) |
+- **Single-colour printer:** print the 3 files one after the other, changing filament in between.
+- **Multi-colour printer:** load all 3 together as one object with 3 parts. They share one layout, so you get one print.
+
+![all parts on one 220 mm plate](Images/plate_220_all_colours.png)
 
 ![the dog in blue, orange and translucent](Images/dog_colours.png)
 
-**Multi-colour printer with a 220 × 220 mm bed?** `STL/by_colour/ALL_COLOURS_220mm/` puts all 13 parts on one
-plate as **3 STL files, one per colour** (blue, orange, translucent), all sharing the same coordinates, plus the same plate as one `.3mf`.
-Load the 3 STLs together as one object with multiple parts, then give each part its filament
-(see [STL/by_colour/README.md](STL/by_colour/README.md)).
-
-![all colours on one 220 mm plate](Images/plate_220_all_colours.png)
-
-Each part is also there on its own. With a multi-material printer, `STL/by_colour/multicolour_inlays/` adds
-2-colour details: blue roof lettering, a blue nose and mouth, and an orange name under the chassis. Load each part
-together with its `_INLAY` file as one object (see [STL/by_colour/README.md](STL/by_colour/README.md)).
 To use other colours, edit `COLOUR` in `CAD/colour_parts.py` and run it again.
 
 ## 4. Measure first (2 minutes with calipers)
@@ -286,7 +277,9 @@ board. Stick the buzzer on the floor, rear right.
 
 ![Step 5: tail](Images/guide/guide_05_tail.png)
 
-Press the crank onto the motor shaft (the D-shaped hole only fits one way). Put the tail lever over
+Press the crank onto the motor shaft (the D-shaped hole only fits one way). It should be a snug push fit.
+If it is too tight, open the hole with a 5.5 mm drill turned by hand. If it is loose, add a drop of glue, or make
+`SHAFT_D` and `SHAFT_FLAT` 0.1 mm smaller in `dog_generator.py` and reprint. Put the tail lever over
 the pivot boss with the crank pin in its slot and screw the M3 × 10 into the boss: **snug, not
 tight**, the tail must swing freely. Turn the motor shaft by hand: the tail wags about ±19°.
 
@@ -430,7 +423,7 @@ pip install manifold3d numpy pillow
 python dog_generator.py        # parts + pictures (CAD/build, Images)
 python check_fit.py            # must end with "ALL CHECKS PASSED"
 python bed_layouts.py          # print beds -> STL/
-python colour_parts.py         # one plate per colour -> STL/by_colour/
+python colour_parts.py         # 220 mm plate, 3 colour STLs -> STL/by_colour/
 python design_sheet.py         # 2D design sheet -> Images/
 python dog_wiring.py           # wiring diagram -> Images/
 python assembly_guide.py       # step-by-step pictures -> Images/guide/ (a few minutes)

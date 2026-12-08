@@ -95,7 +95,10 @@ TT_T, TT_H = 18.8, 22.5                      # thickness (along the shaft), heig
 TT_FRONT, TT_LEN = 11.0, 70.0                # gearbox front end -> shaft, overall length
 TT_HOLE_DX, TT_HOLE_DY = 20.0, 8.75          # shaft -> the 2 mounting holes
 TT_SHAFT_L = 9.0                             # shaft sticks out this far past each gearbox face
-SHAFT_D, SHAFT_FLAT = 5.45, 3.75             # D-shaft fit of the crank (make 0.1 smaller = tighter)
+SHAFT_D, SHAFT_FLAT = 5.75, 3.95             # crank hole for the TT D-shaft (5.4 mm, 3.7 mm across the flats).
+#   Printed holes shrink about 0.2 mm, so this prints as a snug push fit. Too loose: make both 0.1 smaller.
+#   Still too tight: 0.1 bigger (or run a 5.5 mm drill through it).
+SHAFT_CHAMFER = 0.6                          # lead-in at the hole entrance (beats the first-layer squish)
 X_SHAFT = -40.0                              # motor shaft position (motor hangs under the roof, shaft up)
 
 # ---- tail mechanism ----
@@ -542,7 +545,9 @@ def crank():
     pin = cyl_z(CRANK_R, 0, CRANK_Z0, LEVER_Z1 + 1.0, PIN_R, 40)
     dhole = cyl_z(0, 0, CRANK_Z0 - 1, SHAFT_TOP + 0.3, SHAFT_D / 2, 48) ^ \
         box(-SHAFT_FLAT / 2, SHAFT_FLAT / 2, -5, 5, CRANK_Z0 - 2, SHAFT_TOP + 1)
-    return union([disc, hub, pin]) - dhole
+    r0 = SHAFT_D / 2 + SHAFT_CHAMFER                                   # 45 deg lead-in on the bed side
+    lead = Manifold.cylinder(SHAFT_CHAMFER + 0.01, r0, SHAFT_D / 2 - 0.01, 48).translate((0, 0, CRANK_Z0 - 0.01))
+    return union([disc, hub, pin]) - union([dhole, lead])
 
 
 SLOT = (PIVOT_D - CRANK_R - 0.2, PIVOT_D + CRANK_R + 0.2, PIN_R + 0.25)     # slot centre range, half width

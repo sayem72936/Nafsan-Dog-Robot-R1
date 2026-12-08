@@ -5,7 +5,7 @@ NAFSAN DOG R1 - fit and collision tests
   OK   head     is one solid piece  21.9 cm3, 1 piece(s)
   OK   thigh    is one solid piece  7.0 cm3, 1 piece(s)
   OK   shin     is one solid piece  4.0 cm3, 1 piece(s)
-  OK   crank    is one solid piece  1.2 cm3, 1 piece(s)
+  OK   crank    is one solid piece  1.1 cm3, 1 piece(s)
   OK   tail     is one solid piece  3.4 cm3, 1 piece(s)
 2. Fits
   OK   hip servo FL fits its window in the side wall  overlap 0.00 mm3
@@ -48,7 +48,7 @@ NAFSAN DOG R1 - fit and collision tests
   OK   TT shaft passes the roof hole with clearance  gap 1.89 mm
   OK   motor screws pass the roof holes and the motor holes
   OK   crank fits the D-shaft
-  OK   crank is locked on the shaft flats (shaft turned 12 deg hits)  4.91 mm3
+  OK   crank is locked on the shaft flats (shaft turned 12 deg hits)  4.00 mm3
   OK   crank grips enough of the shaft  6.4 mm
   OK   crank turns clear of the roof recess  gap 0.60 mm
   OK   crank pin runs in the tail slot for a full turn  worst overlap 0.00 mm3

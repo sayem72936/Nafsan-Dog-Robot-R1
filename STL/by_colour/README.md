@@ -1,70 +1,27 @@
-# NAFSAN DOG R1 – one plate per colour
+# NAFSAN DOG R1: three colours on a 220 × 220 mm bed
 
-Every part of one colour is on **one plate**: load one STL, load that filament, print. Three plates and three colours,
-with no filament swaps. Every part is already in its print orientation, every plate fits a 200 × 200 mm printer,
-and no supports are needed.
+`ALL_COLOURS_220mm/` has all 13 printed parts on one 220 × 220 mm layout, saved as **3 STL files, one per colour**:
 
-| Colour | Plate file | Parts | Layout | Filament |
+| Print | Filament | File | Parts | Material |
 |---|---|---|---|---|
-| Blue | `BLUE/NAFSAN_DOG_PLATE_BLUE_chassis_4thighs_crank.stl` | chassis, 4 thighs, tail crank | 154 × 142 × 44 mm | ≈ 102 cm³ (≈ 127 g PLA) |
-| Orange | `ORANGE/NAFSAN_DOG_PLATE_ORANGE_head_4shins_tail.stl` | head (face down), 4 shins, tail | 112 × 121 × 41 mm | ≈ 41 cm³ (≈ 51 g PLA) |
-| Translucent | `TRANSLUCENT/NAFSAN_DOG_PLATE_TRANSLUCENT_cover.stl` | roof cover | 128 × 66 × 11 mm | ≈ 30 cm³ (≈ 38 g PLA) |
+| 1 | Blue | `NAFSAN_DOG_PLATE_220_BLUE_parts.stl` | chassis, 4 thighs, tail crank | ≈ 102 cm³ (≈ 127 g PLA, solid) |
+| 2 | Orange | `NAFSAN_DOG_PLATE_220_ORANGE_parts.stl` | head (face down), 4 shins, tail | ≈ 41 cm³ (≈ 51 g PLA, solid) |
+| 3 | Translucent | `NAFSAN_DOG_PLATE_220_TRANSLUCENT_parts.stl` | roof cover | ≈ 30 cm³ (≈ 38 g PLA, solid) |
 
-Filament weights are for solid parts, so a real print with infill uses less.
+The solid weights are upper limits: with infill the parts use less.
 
-The translucent roof lets the LEDs of the Arduino and the HC-05 glow through. PETG or "natural" PLA gives the best glow.
+![all parts on one 220 mm plate](ALL_COLOURS_220mm/preview_plate_220_all_colours.png)
 
-![finished dog in the three colours](preview_finished_dog_colours.png)
+**Single-colour printer:** open one file, load that filament and print. Then do the next file.
+Every part is already in its print orientation, and no supports are needed.
 
-| Blue | Orange | Translucent |
-|---|---|---|
-| ![blue](BLUE/preview_plate_blue.png) | ![orange](ORANGE/preview_plate_orange.png) | ![translucent](TRANSLUCENT/preview_plate_translucent.png) |
+**Multi-colour printer:** load all 3 files at once as **one object with multiple parts**, then give each part its filament.
+They share one layout, so the plate prints in one go.
 
-Each colour folder also has each part on its own (`…_x4` = print 4), for reprints.
+- Bambu Studio / OrcaSlicer / PrusaSlicer: answer **Yes** to "load as a single object with multiple parts".
+- Cura: select all 3 files and use **Merge** (Ctrl+Alt+G).
 
-## All three colours on one 220 × 220 mm plate (multi-colour printer)
+The tail crank's hole for the TT motor shaft (5.75 mm, 3.95 mm across the flats) allows for printed holes
+shrinking, so it pushes on snugly. If it is still too tight, open it with a 5.5 mm drill turned by hand.
 
-`ALL_COLOURS_220mm/` has every part, all 13 of them, on **one 220 × 220 mm plate**: layout 210 × 202 mm, 5 mm edge margin,
-parts at least 8 mm apart. There are **3 STL files, one per colour**. They share the same coordinates, so the parts land in place:
-
-| File | Filament | Parts |
-|---|---|---|
-| `NAFSAN_DOG_PLATE_220_BLUE_parts.stl` | blue | chassis, 4 thighs, tail crank |
-| `NAFSAN_DOG_PLATE_220_ORANGE_parts.stl` | orange | head, 4 shins, tail |
-| `NAFSAN_DOG_PLATE_220_TRANSLUCENT_parts.stl` | translucent | roof cover |
-| `NAFSAN_DOG_PLATE_220_3_colours.3mf` | all three | the same plate in one file, an object per colour (easiest to load) |
-
-![all colours on one 220 mm plate](ALL_COLOURS_220mm/preview_plate_220_all_colours.png)
-
-Load the three STLs **together, as one object with multiple parts**, so the slicer keeps the layout:
-
-- **Bambu Studio / OrcaSlicer / PrusaSlicer:** select all 3 STLs in one go, then answer **Yes** to "load as a single object with multiple parts". Then give each part its filament (blue, orange, translucent).
-- **Cura:** open the 3 STLs, select them all and use **Merge** (Ctrl+Alt+G). This puts them back at their shared coordinates. Then set an extruder per part.
-- Or open the `.3mf` file. It comes in already placed on a 220 mm bed, one object per colour.
-
-Each colour only changes on layers where that colour has parts. A single-colour printer can't print this plate,
-so use the three separate colour plates above instead: they also fit 220 × 220 mm.
-
-## Multi-colour details (optional: AMS, MMU, IDEX or a manual filament change)
-
-![inlays](multicolour_inlays/preview_inlays.png)
-
-| Part | Inlay | Where it prints |
-|---|---|---|
-| `TRANSLUCENT_02_roof_cover_x1.stl` | `BLUE_02_roof_cover_x1_INLAY.stl`: "NAFSAN / DOG R1" | top 0.8 mm (last layers) |
-| `ORANGE_03_head_x1_face_down.stl` | `BLUE_03_head_x1_face_down_INLAY.stl`: nose and mouth | first 0.8 mm (face is on the bed) |
-| `BLUE_01_chassis_x1.stl` | `ORANGE_01_chassis_x1_INLAY.stl`: "NAFSAN" under the floor | first 0.6 mm |
-
-Each inlay fills its part's engraving exactly and has the same coordinates as the part.
-In the slicer, load the part and its inlay **together as one object with two parts**:
-
-- Bambu Studio / OrcaSlicer / PrusaSlicer: select both files in one go and answer **Yes** to "load as a single object with multiple parts".
-- Then give each part its filament.
-
-No multi-material printer? Print the plates as they are. For blue lettering on the roof, you can instead pause at
-3.2 mm (the last 0.8 mm of the roof) and swap to blue. The tail pivot boss above that height then prints blue too.
-
-## Other colours
-
-Edit `COLOUR` at the top of `CAD/colour_parts.py` (part → filament name), then run `python colour_parts.py`.
-The plates are packed again automatically and checked to fit 200 × 200 mm.
+Made by `CAD/colour_parts.py`. To use other colours, edit `COLOUR` there and run it again.
