@@ -365,6 +365,50 @@ def motion_check():
     report("tail wags without touching the body, head, screws or switch", worst < TOL, f"worst {worst:.2f} mm3")
 
 
+def lego_check():
+    """A 1 x 2 LEGO brick (8 x 16 x 9.6 mm) on each stud pair / in the sockets, against everything that moves."""
+    P, B = g.LEGO_PITCH, 9.6
+    ch, cv = g.chassis(), g.cover()
+    tops = [(x, y) for x, y in g.STUDS_TOP]
+    report("roof studs are on the LEGO grid (8 mm apart)", abs(math.dist(*tops) - P) < 1e-6)
+    stud = g.lego_stud()
+    bb = stud.bounding_box()
+    report("studs are LEGO size", abs((bb[3] - bb[0]) - g.STUD_D) < 0.05 and abs(bb[5] - g.STUD_H) < 1e-6,
+           f"{bb[3] - bb[0]:.2f} x {bb[5]:.1f} mm")
+    cx = sum(x for x, _ in tops) / 2
+    h, r = g.STUD_H + 0.1, 2.5                    # a brick is hollow underneath: room for the studs
+    ys = (-P / 2, P / 2)
+    bricks = {
+        "roof": g.box(cx - P / 2, cx + P / 2, -P, P, g.TOP, g.TOP + B)
+        - g.union([g.cyl_z(x, y, g.TOP - 0.1, g.TOP + h, r) for x, y in tops]),
+        "front": g.box(g.BODY_X, g.BODY_X + B, -P, P, g.STUD_END_Z - P / 2, g.STUD_END_Z + P / 2)
+        - g.union([g.cyl_x(y, g.STUD_END_Z, g.BODY_X - 0.1, g.BODY_X + h, r) for y in ys]),
+        "back": g.box(-g.BODY_X - B, -g.BODY_X, -P, P, g.STUD_END_Z - P / 2, g.STUD_END_Z + P / 2)
+        - g.union([g.cyl_x(y, g.STUD_END_Z, -g.BODY_X - h, -g.BODY_X + 0.1, r) for y in ys]),
+        "under": g.box(g.SOCKETS_UNDER[0][0] - P / 2, g.SOCKETS_UNDER[0][0] + P / 2, -P, P, -B, 0.0),
+    }
+    for name, brick in bricks.items():
+        part = cv if name == "roof" else ch
+        report(f"LEGO brick on the {name} {'sockets' if name == 'under' else 'studs'} sits flat on the body",
+               vol(brick, part) < TOL)
+    G = static_groups()
+    fixed = g.union([m for k, m in G.items() if k not in ("chassis", "cover", "head", "sr04", "neckhorn",
+                                                         "crank", "tail", "tt_shaft")])
+    for name, brick in bricks.items():
+        worst = vol(brick, fixed)
+        for pan in np.arange(PAN_RANGE[0], PAN_RANGE[1] + 0.1, 15.0):
+            H = g.head_assembly(pan)
+            worst = max(worst, vol(brick, H["head"] + H["sr04"]))
+        for phi in range(0, 360, 30):
+            A = g.tail_assembly(phi)
+            worst = max(worst, vol(brick, A["tail"] + A["crank"]))
+        for leg in g.LEGS:
+            for a1, k in joint_grid(leg, 7):
+                worst = max(worst, vol(brick, leg_union(leg, a1, k)))
+        report(f"LEGO brick on the {name}: clear of the battery, head, tail and legs (whole range)",
+               worst < TOL, f"worst {worst:.2f} mm3")
+
+
 # ---------------------------------------------------------------- 5. standing and walking
 def sketch_values():
     txt = open(SKETCH, encoding="utf-8").read()
@@ -485,6 +529,7 @@ def main():
     static_check()
     say("4. Motion (whole firmware range)")
     motion_check()
+    lego_check()
     say("5. Standing, walking and the sketch")
     stand_check()
     say(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")

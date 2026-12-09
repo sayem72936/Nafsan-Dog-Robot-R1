@@ -44,6 +44,16 @@ Walking uses a **trot** (diagonal legs step together, faster) or a **walk** (one
 slower but steadier). You switch between them in the app. All 4 thighs are identical and all 4
 shins are identical, so you print 4 of each.
 
+### Honeycomb body and LEGO studs
+
+- **Honeycomb:** the side walls and the roof have honeycomb holes, the same pattern as NAFSAN Robot 1 (5.2 mm hexagons, 2.4 mm webs).
+  You can see the electronics inside. The parts stay light, and they still print without supports.
+- **LEGO-compatible studs:** 2 on the roof, 2 on the front and 2 on the back, standard 4.8 mm studs on the 8 mm LEGO grid.
+  Under the body, behind the battery, are 2 matching **sockets** that take the studs of a brick from below.
+  (Studs pointing down can't print, because the floor lies on the print bed.)
+  Clip on LEGO bricks, plates or Technic parts to build your own extensions: a rider, a sensor holder, a trailer hitch, a nameplate.
+  `check_fit.py` checks that a 1 × 2 brick on any of the 4 spots stays clear of the legs, head and tail through their whole range.
+
 | Walking | Sitting |
 |---|---|
 | ![walking](Images/dog_walking.png) | ![sitting](Images/dog_sitting.png) |
@@ -115,6 +125,9 @@ your slicer allows per-object settings). No supports, no brim needed.
   (or use a light first-layer squish) so the pockets keep their size.
 - The head prints face down: the eye holes and the engraved nose are on the first layer.
 - The "NAFSAN / DOG R1" lettering is engraved 0.8 mm into the roof. Fill it with white paint or a paint marker.
+- The honeycomb holes in the side walls have flat tops (3 mm bridges), so they print without supports. The front and back
+  LEGO studs print lying sideways. They come out fine, but if yours are rough on top, a quick sand gives a smoother click.
+- LEGO studs too tight or too loose? Change `STUD_D` (default 4.85 mm) in `CAD/dog_generator.py` by ±0.05 mm.
 - Smaller printer? Use `STL/single_parts/` (the biggest part, the chassis, is 128 × 66 mm).
 
 ### Printing in three colours (blue, orange, translucent) on a 220 × 220 mm bed
@@ -244,6 +257,11 @@ and **a box or a stack of books about 8 cm high** to lift the dog while you fit 
 Push each hip servo into its window **from the outside**, shaft pointing outward and near the top.
 The ears rest on the outer face of the wall. Fix with the 2 ear screws into the pilot holes. The
 cable stays inside the chassis and runs along the floor to the board.
+
+> **Servo screws:** the pilot holes are 2.0 mm, sized for the small M2 self-tapping screws that come with SG90 / MG90S servos.
+> Turn each screw in slowly and straight, and stop as soon as the ear is held: PLA is hard and a tiny screw snaps easily.
+> Still hard to turn? Open the hole with a 2 mm drill, or set `PILOT = 2.1` in `CAD/dog_generator.py` and reprint.
+> Too loose? Set it to 1.9 mm.
 
 ### Step 2: Battery and buck converter
 
@@ -434,7 +452,7 @@ cd ../PhoneApp
 python build_aia.py            # phone app -> NafsanDog_Controller.aia
 ```
 
-**What `check_fit.py` tests (102 checks, all passing, see `CAD/check_fit_report.txt`):**
+**What `check_fit.py` tests (112 checks, all passing, see `CAD/check_fit_report.txt`):**
 
 - **Parts:** every printed part is one solid piece.
 - **Servos:** all 9 servos fit their windows with 0.3 mm clearance, can be pushed in, and every ear screw lines up with a solid pilot hole.
@@ -443,6 +461,7 @@ python build_aia.py            # phone app -> NafsanDog_Controller.aia
 - **Head:** the HC-SR04 (with its plugs) slides into the head and is held there, the eyes stick out of their holes, and the zip tie fits.
 - **Assembly:** nothing clashes in the assembled dog (servos, battery, buck, board and plugs, switch, HC-05, motor, screws). Run with 3 board sizes: 60 × 56, 69 × 54 and 53 × 42 mm.
 - **Motion:** each leg moves through its whole firmware range without hitting the body or its own servo; neighbouring legs never touch each other; the head turns ±70° and the tail makes a full cycle without hitting anything.
+- **LEGO:** the studs are LEGO size on the 8 mm grid, and a 1 × 2 brick on the roof, front, back or under the body sits flat and stays clear of the battery, head, tail and all 4 legs through their whole range.
 - **Standing and the sketch:** all 4 feet on the ground, 33 mm clearance, the sketch's geometry and joint limits match the model, the walking path at every speed and body height stays inside the tested range, every trick key-frame is reachable, sitting tilts nose-up, lying puts the belly down, and the dog stays balanced on 3 legs while giving the paw.
 
 ## 11. Troubleshooting

@@ -1,7 +1,7 @@
 NAFSAN DOG R1 - fit and collision tests
 1. Printed parts
-  OK   chassis  is one solid piece  72.8 cm3, 1 piece(s)
-  OK   cover    is one solid piece  30.3 cm3, 1 piece(s)
+  OK   chassis  is one solid piece  66.8 cm3, 1 piece(s)
+  OK   cover    is one solid piece  28.3 cm3, 1 piece(s)
   OK   head     is one solid piece  21.9 cm3, 1 piece(s)
   OK   thigh    is one solid piece  7.0 cm3, 1 piece(s)
   OK   shin     is one solid piece  4.0 cm3, 1 piece(s)
@@ -24,11 +24,11 @@ NAFSAN DOG R1 - fit and collision tests
   OK   hip servo RR can be pushed in from outside  max overlap 0.00 mm3
   OK   hip servo RR: case clear of the window, ears rest on the wall  gap 0.30 mm
   OK   hip servo RR: both ear screws hit solid pilot holes
-  OK   knee servo fits the thigh window  overlap -0.00 mm3
+  OK   knee servo fits the thigh window  overlap 0.00 mm3
   OK   knee servo can be pushed in from the outer side  max overlap 0.00 mm3
-  OK   knee servo ears rest on the thigh  31.6 mm3 contact
+  OK   knee servo ears rest on the thigh  31.1 mm3 contact
   OK   knee servo: both ear screws hit solid pilot holes
-  OK   neck servo fits the cover window  overlap -0.00 mm3
+  OK   neck servo fits the cover window  overlap 0.00 mm3
   OK   neck servo can be lowered in from above  max overlap 0.00 mm3
   OK   neck servo: both ear screws hit solid pilot holes
   OK   hip horn in the thigh: fits its pocket  overlap 0.00 mm3
@@ -82,6 +82,16 @@ NAFSAN DOG R1 - fit and collision tests
   OK   legs RL and RR never touch (34 x 34 pose combinations)  worst 0.00 mm3 
   OK   head turns -70..+70 deg without touching anything  worst 0.00 mm3
   OK   tail wags without touching the body, head, screws or switch  worst 0.00 mm3
+  OK   roof studs are on the LEGO grid (8 mm apart)
+  OK   studs are LEGO size  4.85 x 1.8 mm
+  OK   LEGO brick on the roof studs sits flat on the body
+  OK   LEGO brick on the front studs sits flat on the body
+  OK   LEGO brick on the back studs sits flat on the body
+  OK   LEGO brick on the under sockets sits flat on the body
+  OK   LEGO brick on the roof: clear of the battery, head, tail and legs (whole range)  worst 0.00 mm3
+  OK   LEGO brick on the front: clear of the battery, head, tail and legs (whole range)  worst 0.00 mm3
+  OK   LEGO brick on the back: clear of the battery, head, tail and legs (whole range)  worst 0.00 mm3
+  OK   LEGO brick on the under: clear of the battery, head, tail and legs (whole range)  worst 0.00 mm3
 5. Standing, walking and the sketch
   OK   all 4 feet on the ground in the standing pose  foot z = -54.00
   OK   battery, body and knees clear the ground when standing  30.1 mm
@@ -107,5 +117,5 @@ NAFSAN DOG R1 - fit and collision tests
   OK   lying down: the belly (battery) comes down to the floor  0.0 mm
   OK   giving the paw: body centre stays inside the 3 standing feet  margin 6.0 mm
 
-102/102 checks passed
+112/112 checks passed
 ALL CHECKS PASSED

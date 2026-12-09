@@ -61,7 +61,23 @@ HORN_ARM = 15.0        # hub centre -> centre of the rounded arm tip
 HORN_ROOT_W, HORN_TIP_W = 5.8, 4.0
 HORN_FIT = 0.2         # clearance around the horn in the pockets
 SV_FIT = 0.3           # clearance around a servo case
-PILOT = 1.7            # pilot hole for the M2 self-tapping screws that come with the servo
+PILOT = 2.0            # pilot hole for the M2 self-tapping screws that come with the servo (was 1.7: too tight in
+#                        PLA, screws snapped). Screws loose? 1.9. Still hard to turn? 2.1.
+PILOT_SEG = 40         # round pilot holes (a coarse polygon prints smaller than its nominal size)
+
+# ---- LEGO-compatible studs (2 on the roof, 2 front, 2 back) and sockets (2 under the body) ----
+LEGO_PITCH = 8.0       # LEGO grid
+STUD_D, STUD_H = 4.85, 1.8                   # LEGO stud 4.8 x 1.7; +0.05 for clutch on a printed stud
+SOCKET_D, SOCKET_DEPTH = 5.0, 2.0            # holes that take a brick's studs (print ~0.2 smaller = snug)
+STUD_END_Z = 35.0                            # height of the front / back studs (above the USB hole at the back)
+STUDS_TOP = [(4.0, -LEGO_PITCH / 2), (4.0, LEGO_PITCH / 2)]          # on the roof, between the two text lines
+SOCKETS_UNDER = [(-58.0, -LEGO_PITCH / 2), (-58.0, LEGO_PITCH / 2)]  # under the floor, behind the battery
+
+# ---- honeycomb (same pattern as NAFSAN ROBOTICS R1 shell v2) ----
+HEX_FLAT = 2.6         # hex hole: 5.2 mm across the flats
+HEX_PITCH_A = 6.6      # column spacing
+HEX_PITCH_B = 7.6      # spacing along a column (webs between holes 2.4 mm)
+HEX_KEEP = 3.0         # solid plastic kept round every screw hole, window, text and stud
 
 # ---- chassis ----
 BODY_X, BODY_Y, BODY_R = 64.0, 33.0, 8.0     # outline: x -64..64, y -33..33, corner radius
@@ -367,6 +383,82 @@ def outline(shrink=0.0):
     return rrect(-BODY_X + shrink, BODY_X - shrink, -BODY_Y + shrink, BODY_Y - shrink, max(BODY_R - shrink, 1.0))
 
 
+def hex_cs(r_flat):
+    """Hexagon with flat top and bottom (r_flat = half the size across the flats)."""
+    rc = r_flat / math.cos(math.radians(30))
+    return CrossSection([[(rc * math.cos(math.radians(60 * i)), rc * math.sin(math.radians(60 * i)))
+                          for i in range(6)]])
+
+
+def honeycomb(allowed, u0, u1, v0, v1):
+    """Hex holes (2D, u/v plane) on the HEX_PITCH grid that lie fully inside the cross-section allowed."""
+    out = []
+    i0, i1 = int(math.floor(u0 / HEX_PITCH_A)) - 1, int(math.ceil(u1 / HEX_PITCH_A)) + 1
+    j0, j1 = int(math.floor(v0 / HEX_PITCH_B)) - 1, int(math.ceil(v1 / HEX_PITCH_B)) + 1
+    for i in range(i0, i1 + 1):
+        u = i * HEX_PITCH_A
+        for j in range(j0, j1 + 1):
+            v = j * HEX_PITCH_B + (HEX_PITCH_B / 2 if i % 2 else 0)
+            h = hex_cs(HEX_FLAT).translate((u, v))
+            if (h - allowed).area() < 1e-6:
+                out.append(h)
+    return out
+
+
+def lego_stud():
+    """LEGO-compatible stud standing on z = 0 (0.3 mm into the part), with a 0.3 mm lead-in on top."""
+    r = STUD_D / 2
+    body = Manifold.cylinder(STUD_H - 0.3 + 0.3, r, r, 48).translate((0, 0, -0.3))
+    top = Manifold.cylinder(0.3, r, r - 0.3, 48).translate((0, 0, STUD_H - 0.3))
+    return body + top
+
+
+def side_wall_holes():
+    """Honeycomb in both side walls, between the hip servos and under the knee cable notches."""
+    lim = BODY_X - BODY_R - 2.0
+    allowed = rrect(-lim, lim, FLOOR_T + 3.0, WALL_H - 7.0, 0.1)
+    keep = []
+    for hx in (HIP_X, -HIP_X):
+        w = SV_W / 2 + SV_FIT + HEX_KEEP
+        keep.append(rrect(hx - w, hx + w, HIP_Z + CASE_X0 - SV_FIT - HEX_KEEP, HIP_Z + CASE_X1 + SV_FIT + HEX_KEEP, 0.1))
+        keep += [circle(hx, HIP_Z + x, PILOT / 2 + HEX_KEEP + 1.0) for x in FL_HOLES]
+    for sx in (1, -1):
+        keep.append(rrect(sx * NOTCH_X - 3.5 - HEX_KEEP, sx * NOTCH_X + 3.5 + HEX_KEEP, WALL_H - 6 - HEX_KEEP,
+                          WALL_H + 1, 0.1))
+    allowed = allowed - CrossSection.batch_boolean(keep, OpType.Add)
+    holes = honeycomb(allowed, -lim, lim, 0, WALL_H)
+    if not holes:
+        return []
+    cs = CrossSection.batch_boolean(holes, OpType.Add)                       # (u = x, v = z)
+    return [extrude_y(cs, s * (BODY_Y - WALL_T) - 1 if s > 0 else -BODY_Y - 1,
+                      BODY_Y + 1 if s > 0 else -(BODY_Y - WALL_T) + 1) for s in (1, -1)]
+
+
+def roof_holes():
+    """Honeycomb in the roof, clear of the screws, servo window, switch, motor, tail, text, HC-05 and studs."""
+    k = HEX_KEEP
+    allowed = outline(4.0)
+    keep = [circle(x, y, M3 / 2 + k + 2.0) for x, y in POSTS]
+    keep.append(rrect(X_NECK + FL_X0 - 2, X_NECK + FL_X1 + 2, -SV_W / 2 - SV_FIT - k, SV_W / 2 + SV_FIT + k, 0.1))
+    keep += [circle(X_NECK + x, 0, PILOT / 2 + k + 1.0) for x in FL_HOLES]
+    sx, sy, lx, ly = SWITCH
+    keep.append(rrect(sx - lx / 2 - k, sx + lx / 2 + k, sy - ly / 2 - k, sy + ly / 2 + k, 0.1))
+    keep.append(circle(X_SHAFT, 0, 10.5 + k))                                 # crank recess
+    keep += [circle(X_SHAFT + TT_HOLE_DX, s_ * TT_HOLE_DY, 3.2 + k) for s_ in (1, -1)]
+    keep.append(circle(X_PIVOT, 0, 5.0 + k + 1.0))                            # tail pivot boss
+    x0, x1, y0, y1 = CABLE_SLOT
+    keep.append(rrect(x0 - k, x1 + k, y0 - k, y1 + k, 0.1))
+    x0, x1, y0, y1 = HC05                                                     # HC-05 is stuck under the roof
+    keep.append(rrect(x0 - 2, x1 + 2, y0 - 2, y1 + 2, 0.1))
+    keep += [circle(x, y, STUD_D / 2 + k) for x, y in STUDS_TOP]
+    badge = roof_badge()
+    if badge is not None:
+        keep.append(badge.offset(2.0, JoinType.Round))
+    allowed = allowed - CrossSection.batch_boolean(keep, OpType.Add)
+    holes = honeycomb(allowed, -BODY_X, BODY_X, -BODY_Y, BODY_Y)
+    return [extrude(CrossSection.batch_boolean(holes, OpType.Add), WALL_H - 1, TOP + 1)] if holes else []
+
+
 @lru_cache(maxsize=None)
 def chassis():
     outer = extrude(outline(), 0, WALL_H)
@@ -386,7 +478,7 @@ def chassis():
         w = SV_W / 2 + SV_FIT
         cut.append(box(hx - w, hx + w, *wall_y(s), HIP_Z + CASE_X0 - SV_FIT, HIP_Z + CASE_X1 + SV_FIT))
         for x in FL_HOLES:                                                     # ear screw pilot holes
-            cut.append(cyl_y(hx, HIP_Z + x, *wall_y(s), PILOT / 2, 24))
+            cut.append(cyl_y(hx, HIP_Z + x, *wall_y(s), PILOT / 2, PILOT_SEG))
     for sx in (1, -1):                                                         # knee servo cable notches
         for sy in (1, -1):
             cut.append(box(sx * NOTCH_X - 3.5, sx * NOTCH_X + 3.5, *wall_y(sy), WALL_H - 6, WALL_H + 1))
@@ -400,7 +492,13 @@ def chassis():
     badge = floor_badge()
     if badge is not None:
         cut.append(extrude(badge, -1, ENGRAVE * 0.75))
-    return c - union(cut)
+    cut += [cyl_z(x, y, -1, SOCKET_DEPTH, SOCKET_D / 2, 48) for x, y in SOCKETS_UNDER]   # LEGO sockets
+    cut += side_wall_holes()                                                  # honeycomb
+    studs = []
+    for sx in (1, -1):                                                        # LEGO studs, front and back
+        for y in (-LEGO_PITCH / 2, LEGO_PITCH / 2):
+            studs.append(lego_stud().rotate((0, sx * 90, 0)).translate((sx * BODY_X, y, STUD_END_Z)))
+    return union([c] + studs) - union(cut)
 
 
 def _text_cs(s, h, font, x0, y0, rot=0.0, tracking=0.0):
@@ -422,7 +520,7 @@ def roof_badge():
 def floor_badge():
     """Underside of the floor, in the gap behind the battery: reads correctly from below."""
     try:
-        return _text_cs("NAFSAN", 4.0, "arialbd.ttf", 0, 0, 90.0, 0.2).mirror((1, 0)).translate((-56.5, 0))
+        return _text_cs("NAFSAN", 4.0, "arialbd.ttf", 0, 0, 90.0, 0.2).mirror((1, 0)).translate((60.0, 0))
     except (FileNotFoundError, ValueError, KeyError, TypeError):
         return None
 
@@ -435,7 +533,7 @@ def cover():
     cut = [cyl_z(x, y, WALL_H - 1, TOP + 1, M3 / 2) for x, y in POSTS]
     w = SV_W / 2 + SV_FIT                                                      # neck servo window
     cut.append(extrude(rrect(X_NECK + CASE_X0 - SV_FIT, X_NECK + CASE_X1 + SV_FIT, -w, w, 0.35), WALL_H - 1, TOP + 1))
-    cut += [cyl_z(X_NECK + x, 0, WALL_H - 1, TOP + 1, PILOT / 2, 24) for x in FL_HOLES]
+    cut += [cyl_z(X_NECK + x, 0, WALL_H - 1, TOP + 1, PILOT / 2, PILOT_SEG) for x in FL_HOLES]
     sx, sy, lx, ly = SWITCH
     cut.append(box(sx - lx / 2, sx + lx / 2, sy - ly / 2, sy + ly / 2, WALL_H - 1, TOP + 1))
     cut.append(cyl_z(X_SHAFT, 0, WALL_H - 1, TOP + 1, 4.6))                    # TT shaft + its boss
@@ -449,6 +547,8 @@ def cover():
     badge = roof_badge()
     if badge is not None:
         cut.append(extrude(badge, TOP - ENGRAVE, TOP + 1))
+    cut += roof_holes()                                                       # honeycomb
+    c = union([c] + [lego_stud().translate((x, y, TOP)) for x, y in STUDS_TOP])  # LEGO studs
     return c - union(cut)
 
 
@@ -520,7 +620,7 @@ def thigh():
     holes = [extrude(horn_cs(HORN_FIT), -(HORN_T + 0.2) - 1, 0.0),            # hip horn pocket
              cyl_z(0, 0, -5, 5, 1.15), cyl_z(0, 0, 1.4, THIGH_OUT + 1, 2.9),   # horn screw + head
              extrude(rrect(L1 + CASE_X0 - SV_FIT, L1 + CASE_X1 + SV_FIT, -w, w, 0.35), -20, 20)]  # knee servo
-    holes += [cyl_z(L1 + x, 0, -20, 20, PILOT / 2, 24) for x in FL_HOLES]
+    holes += [cyl_z(L1 + x, 0, -20, 20, PILOT / 2, PILOT_SEG) for x in FL_HOLES]
     return m - union(holes)
 
 
