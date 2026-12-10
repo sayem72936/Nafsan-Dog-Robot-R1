@@ -44,14 +44,14 @@ Walking uses a **trot** (diagonal legs step together, faster) or a **walk** (one
 slower but steadier). You switch between them in the app. All 4 thighs are identical and all 4
 shins are identical, so you print 4 of each.
 
-### Honeycomb body and LEGO studs
+### Honeycomb body and brick-compatible studs
 
 - **Honeycomb:** the side walls and the roof have honeycomb holes, the same pattern as NAFSAN Robot 1 (5.2 mm hexagons, 2.4 mm webs).
   You can see the electronics inside. The parts stay light, and they still print without supports.
-- **LEGO-compatible studs:** 2 on the roof, 2 on the front and 2 on the back, standard 4.8 mm studs on the 8 mm LEGO grid.
+- **Studs that fit LEGO® bricks:** 2 on the roof, 2 on the front and 2 on the back, standard 4.8 mm studs on the standard 8 mm brick grid.
   Under the body, behind the battery, are 2 matching **sockets** that take the studs of a brick from below.
   (Studs pointing down can't print, because the floor lies on the print bed.)
-  Clip on LEGO bricks, plates or Technic parts to build your own extensions: a rider, a sensor holder, a trailer hitch, a nameplate.
+  Clip on LEGO® bricks, plates or beams to build your own extensions: a rider, a sensor holder, a trailer hitch, a nameplate.
   `check_fit.py` checks that a 1 × 2 brick on any of the 4 spots stays clear of the legs, head and tail through their whole range.
 
 | Walking | Sitting |
@@ -126,8 +126,8 @@ your slicer allows per-object settings). No supports, no brim needed.
 - The head prints face down: the eye holes and the engraved nose are on the first layer.
 - The "NAFSAN / DOG R1" lettering is engraved 0.8 mm into the roof. Fill it with white paint or a paint marker.
 - The honeycomb holes in the side walls have flat tops (3 mm bridges), so they print without supports. The front and back
-  LEGO studs print lying sideways. They come out fine, but if yours are rough on top, a quick sand gives a smoother click.
-- LEGO studs too tight or too loose? Change `STUD_D` (default 4.85 mm) in `CAD/dog_generator.py` by ±0.05 mm.
+  The studs print lying sideways. They come out fine, but if yours are rough on top, a quick sand gives a smoother click.
+- Studs too tight or too loose on LEGO® bricks? Change `STUD_D` (default 4.85 mm) in `CAD/dog_generator.py` by ±0.05 mm.
 - Smaller printer? Use `STL/single_parts/` (the biggest part, the chassis, is 128 × 66 mm).
 
 ### Printing in three colours (blue, orange, translucent) on a 220 × 220 mm bed
@@ -461,7 +461,7 @@ python build_aia.py            # phone app -> NafsanDog_Controller.aia
 - **Head:** the HC-SR04 (with its plugs) slides into the head and is held there, the eyes stick out of their holes, and the zip tie fits.
 - **Assembly:** nothing clashes in the assembled dog (servos, battery, buck, board and plugs, switch, HC-05, motor, screws). Run with 3 board sizes: 60 × 56, 69 × 54 and 53 × 42 mm.
 - **Motion:** each leg moves through its whole firmware range without hitting the body or its own servo; neighbouring legs never touch each other; the head turns ±70° and the tail makes a full cycle without hitting anything.
-- **LEGO:** the studs are LEGO size on the 8 mm grid, and a 1 × 2 brick on the roof, front, back or under the body sits flat and stays clear of the battery, head, tail and all 4 legs through their whole range.
+- **Brick studs:** the studs are the standard brick size on the 8 mm grid, and a 1 × 2 brick on the roof, front, back or under the body sits flat and stays clear of the battery, head, tail and all 4 legs through their whole range.
 - **Standing and the sketch:** all 4 feet on the ground, 33 mm clearance, the sketch's geometry and joint limits match the model, the walking path at every speed and body height stays inside the tested range, every trick key-frame is reachable, sitting tilts nose-up, lying puts the belly down, and the dog stays balanced on 3 legs while giving the paw.
 
 ## 11. Troubleshooting
@@ -484,3 +484,5 @@ python build_aia.py            # phone app -> NafsanDog_Controller.aia
 in `CAD/`, `Arduino/` and `PhoneApp/`) is licensed **CC BY-NC-SA 4.0**: free to build, change and
 share for **non-commercial** use, with credit, under the same licence. Selling printed parts, kits
 or robots made from these files needs written permission. See [LICENSE](LICENSE).
+
+Arduino is a trademark of Arduino SA. NAFSAN ROBOTICS is not connected with or endorsed by Arduino. LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this project.
