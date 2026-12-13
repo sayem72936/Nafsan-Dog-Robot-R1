@@ -8,7 +8,7 @@ hand. It runs on an **Arduino Nano on a Nano expansion board**, moves on **9 hob
 leg + 1 for the neck), wags a tail with a **yellow TT gear motor**, sees with an **HC-SR04** (the
 eyes in its head) and is driven from an **Android phone over Bluetooth**.
 
-Everything is made from basic hobby parts: SG90 / MG90S servos, a TT motor, an HC-05, an HC-SR04,
+Everything is made from basic hobby parts: SG90 / MG90S servos, a TT motor, an HC-05 (or HM-10), an HC-SR04,
 2 × 18650 cells and a 5 V buck converter.
 
 ![The dog trotting with its tail wagging (from the animation)](Images/dog_animation_preview.gif)
@@ -88,7 +88,7 @@ All the electronics, drawn to scale with the colours and markings of the real pa
 | 1 | NPN transistor: S8050, 2N2222 or TIP120 | Switches the tail motor |
 | 1 | Diode 1N4007, 1N4148 or 1N5819 | Across the tail motor |
 | 1 + 1 + 1 | 1 kΩ (base) + 1 kΩ + 2 kΩ resistors | Transistor base, HC-05 RX divider (**needed**) |
-| 1 | HC-05 or HC-06 Bluetooth module | |
+| 1 | Bluetooth module: **HC-05 / HC-06** (Android only) **or HM-10** (iPhone and Android) | |
 | 1 | HC-SR04 ultrasonic sensor | The eyes |
 | 1 | 2 × 18650 battery holder + 2 × 18650 cells | 7.4 V |
 | 1 | 5 V buck converter, **3 A or more** (MP1584EN 3 A mini, a 5 V 3 A RC UBEC, or an XL4015) | Powers the servos. The Nano board's own regulator is far too weak for 9 servos. |
@@ -209,6 +209,9 @@ V / G pins of the headers they plug into, so almost every connection is a plug o
 | **Tail motor driver** | A0 S / V / G | A0 S → 1 kΩ → transistor **base**. A0 G → **emitter**. A0 V (5 V) → motor **+**. Motor **–** → **collector**. Diode across the motor, band towards +. |
 | Buzzer + / – | A1 S / A1 G | Optional |
 | Battery + (after the switch) | 10 kΩ → **A6** → 10 kΩ → GND | Optional: battery voltage in the app |
+
+**HM-10 instead of the HC-05 (for iPhones):** connect it exactly the same way: the same four wires on the same pins, with the same divider on RXD, at the same 9600 baud. The Arduino code doesn't change. Choose an HM-10 (or a BT05 / JDY-08 clone) on a breakout board marked VCC 3.6–6 V, so it can run from 5 V.
+
 
 **Tail motor driver, step by step.** Never wire the TT motor straight to an Arduino pin: it draws
 far more current than a pin can give. Solder the small circuit on the motor's wires and cover it with heat-shrink:
@@ -361,7 +364,7 @@ at the front and fix it with 4 × M3 × 10 into the corner posts.
 1. Open `Arduino/NafsanDogR1/NafsanDogR1.ino` in the Arduino IDE (`Servo` library is built in).
 2. Board: **Arduino Nano**. Processor: **ATmega328P (Old Bootloader)** for most clones. If the
    upload fails, try **ATmega328P**.
-3. **Unplug the HC-05 (or its TXD wire) while uploading.** It shares D0/D1 with USB. Plug it back in after.
+3. **Unplug the HC-05 / HM-10 (or its TXD wire) while uploading.** It shares D0/D1 with USB. Plug it back in after.
 4. Upload. You can test without the phone: open the Serial Monitor at 9600 baud and type `P`, `F`, `S`, `W`.
 
 **Behaviour**
@@ -413,7 +416,7 @@ A spline tooth is about 15–17°, so some joints will be a few degrees off. Cor
 
 **3. Stand** — send `P` and put the dog on the floor. All 4 feet should touch, body level.
 
-## 9. Phone app (Android)
+## 9. Phone app (Android, or iPhone with an HM-10)
 
 1. Go to **https://ai2.appinventor.mit.edu** (free, sign in with a Google account).
 2. **Projects → Import project (.aia) from my computer** → `PhoneApp/NafsanDog_Controller.aia`.
@@ -432,6 +435,21 @@ The screen has:
 - **Body:** BODY ▼ / ▲ and GAIT (trot or walk).
 - **Setup:** CALIBRATE, JOINT TEST, STOP ALL.
 - **Live readout:** the distance the eyes see and the battery voltage.
+
+### iPhone, or Android with an HM-10: the NAFSAN Robots app
+
+iPhones can't talk to an HC-05 / HC-06; Apple only lets apps use Bluetooth LE. Fit an **HM-10** module instead
+(see Wiring) and use the free **NAFSAN Robots** app (coming to the App Store and Google Play). It also works on
+Android.
+
+1. Switch the robot on. **Don't** pair the HM-10 in the phone's Bluetooth settings, because the app connects to
+   it directly.
+2. Open **NAFSAN Robots**. Pick **Robot Dog** as the robot and **Arduino** as the brain, then pick
+   **HM-10** as the Bluetooth module.
+3. Tap **CONNECT**, wait a few seconds and tap **HMSoft** (or **BT05**) in the list. The status turns green,
+   and the HM-10's LED stops blinking.
+
+The robot's controls are the same as in the Android app above.
 
 ## 10. Changing the design
 
@@ -477,6 +495,7 @@ python build_aia.py            # phone app -> NafsanDog_Controller.aia
 | Tail doesn't wag | Check the transistor's E-B-C order and the 1 kΩ on the base. Test: send `W`. The pivot screw may be too tight. |
 | Eyes always read 0 or -- | TRIG on D11, ECHO on D12, VCC and GND the right way round. Check the wires didn't pull out when the head turned. |
 | Slips on smooth floors | Add rubber tips to the feet. Use the walk gait and a slower speed. |
+| The app can't find the HM-10 | Turn Bluetooth on, and on Android also allow "Nearby devices" (on older phones, Location). The module shows as **HMSoft**, **BT05** or **JDY-08**; don't pair it in Settings. Its LED blinks while waiting and stays on once connected. |
 
 ## Licence
 
