@@ -33,6 +33,7 @@ from functools import lru_cache
 import numpy as np
 from manifold3d import CrossSection, FillRule, JoinType, Manifold, OpType
 
+import lego
 import text3d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,13 +66,15 @@ PILOT = 2.0            # pilot hole for the M2 self-tapping screws that come wit
 #                        PLA, screws snapped). Screws loose? 1.9. Still hard to turn? 2.1.
 PILOT_SEG = 40         # round pilot holes (a coarse polygon prints smaller than its nominal size)
 
-# ---- LEGO-compatible studs (2 on the roof, 2 front, 2 back) and sockets (2 under the body) ----
-LEGO_PITCH = 8.0       # LEGO grid
-STUD_D, STUD_H = 4.85, 1.8                   # LEGO stud 4.8 x 1.7; +0.05 for clutch on a printed stud
-SOCKET_D, SOCKET_DEPTH = 5.0, 2.0            # holes that take a brick's studs (print ~0.2 smaller = snug)
+# ---- studs that fit LEGO(R) bricks: 8 (2 x 4) on the roof, 2 front, 2 back; 8 sockets (2 x 4) under the body ----
+LEGO_PITCH = lego.PITCH                      # 8 mm brick grid (sizes and fit tuning: see lego.py)
+STUD_D, STUD_H = lego.STUD_D, lego.STUD_H
+SOCKET_D, SOCKET_DEPTH = lego.SOCKET_D, lego.SOCKET_DEPTH
 STUD_END_Z = 35.0                            # height of the front / back studs (above the USB hole at the back)
-STUDS_TOP = [(4.0, -LEGO_PITCH / 2), (4.0, LEGO_PITCH / 2)]          # on the roof, between the two text lines
-SOCKETS_UNDER = [(-58.0, -LEGO_PITCH / 2), (-58.0, LEGO_PITCH / 2)]  # under the floor, behind the battery
+ROOF_MOUNT = (4.0, 0.0, 90.0)                # 2 x 4 studs on the roof, between the two text lines (x, y, turn)
+STUDS_TOP = lego.points(*ROOF_MOUNT)
+UNDER_MOUNT = (45.0, 21.5, 90.0)             # 2 x 4 sockets under the floor, beside the buck converter
+SOCKETS_UNDER = lego.points(*UNDER_MOUNT)
 
 # ---- honeycomb (same pattern as NAFSAN ROBOTICS R1 shell v2) ----
 HEX_FLAT = 2.6         # hex hole: 5.2 mm across the flats
@@ -406,11 +409,8 @@ def honeycomb(allowed, u0, u1, v0, v1):
 
 
 def lego_stud():
-    """LEGO-compatible stud standing on z = 0 (0.3 mm into the part), with a 0.3 mm lead-in on top."""
-    r = STUD_D / 2
-    body = Manifold.cylinder(STUD_H - 0.3 + 0.3, r, r, 48).translate((0, 0, -0.3))
-    top = Manifold.cylinder(0.3, r, r - 0.3, 48).translate((0, 0, STUD_H - 0.3))
-    return body + top
+    """Stud that fits LEGO(R) bricks, standing on z = 0 (0.3 mm into the part), with a 0.3 mm lead-in on top."""
+    return lego.stud()
 
 
 def side_wall_holes():
@@ -450,7 +450,7 @@ def roof_holes():
     keep.append(rrect(x0 - k, x1 + k, y0 - k, y1 + k, 0.1))
     x0, x1, y0, y1 = HC05                                                     # HC-05 is stuck under the roof
     keep.append(rrect(x0 - 2, x1 + 2, y0 - 2, y1 + 2, 0.1))
-    keep += [circle(x, y, STUD_D / 2 + k) for x, y in STUDS_TOP]
+    keep.append(lego.footprint(*ROOF_MOUNT, grow=k))                         # 2 x 4 brick on the studs
     badge = roof_badge()
     if badge is not None:
         keep.append(badge.offset(2.0, JoinType.Round))
@@ -488,14 +488,14 @@ def chassis():
         for sy in (1, -1):
             cut.append(extrude(rrect(BATT_X + sx * STRAP_X - 8.5, BATT_X + sx * STRAP_X + 8.5,
                                      sy * 22.75 - 1.25, sy * 22.75 + 1.25, 1.2), -1, FLOOR_T + 1))
-    cut.append(extrude(rrect(36.0, 48.0, 9.5, 16.0, 3.2), -1, FLOOR_T + 1))   # battery / buck wires
+    cut.append(extrude(rrect(36.0, 48.0, -16.0, -9.5, 3.2), -1, FLOOR_T + 1))   # battery / buck wires (clear of the sockets)
     badge = floor_badge()
     if badge is not None:
         cut.append(extrude(badge, -1, ENGRAVE * 0.75))
-    cut += [cyl_z(x, y, -1, SOCKET_DEPTH, SOCKET_D / 2, 48) for x, y in SOCKETS_UNDER]   # LEGO sockets
+    cut += [cyl_z(x, y, -1, SOCKET_DEPTH, SOCKET_D / 2, 48) for x, y in SOCKETS_UNDER]   # 2 x 4 brick sockets
     cut += side_wall_holes()                                                  # honeycomb
     studs = []
-    for sx in (1, -1):                                                        # LEGO studs, front and back
+    for sx in (1, -1):                                                        # brick studs, front and back
         for y in (-LEGO_PITCH / 2, LEGO_PITCH / 2):
             studs.append(lego_stud().rotate((0, sx * 90, 0)).translate((sx * BODY_X, y, STUD_END_Z)))
     return union([c] + studs) - union(cut)
@@ -520,7 +520,7 @@ def roof_badge():
 def floor_badge():
     """Underside of the floor, in the gap behind the battery: reads correctly from below."""
     try:
-        return _text_cs("NAFSAN", 4.0, "arialbd.ttf", 0, 0, 90.0, 0.2).mirror((1, 0)).translate((60.0, 0))
+        return _text_cs("NAFSAN", 4.0, "arialbd.ttf", 0, 0, 90.0, 0.2).mirror((1, 0)).translate((-57.0, 0))
     except (FileNotFoundError, ValueError, KeyError, TypeError):
         return None
 
@@ -548,7 +548,7 @@ def cover():
     if badge is not None:
         cut.append(extrude(badge, TOP - ENGRAVE, TOP + 1))
     cut += roof_holes()                                                       # honeycomb
-    c = union([c] + [lego_stud().translate((x, y, TOP)) for x, y in STUDS_TOP])  # LEGO studs
+    c = union([c] + [lego_stud().translate((x, y, TOP)) for x, y in STUDS_TOP])  # 2 x 4 brick studs
     return c - union(cut)
 
 

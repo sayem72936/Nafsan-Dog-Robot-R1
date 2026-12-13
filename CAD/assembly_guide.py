@@ -281,7 +281,7 @@ def main():
     shot(it, "guide_07_wiring.png", "Step 7 - Wire, upload, centre all 9 servos", labels + [
         ("Neck servo D10|already fitted in the roof", (g.X_NECK, 0, g.TOP + 10 + 8)),
         ("Plug order S-V-G|orange on S, brown on G", (x0b + 30, g.BOARD[1] / 2 - 4, Z_BRD + 24)),
-        ("Upload, switch on|all servos go to 90 deg + 2 chirps", (g.BOARD_CX, 0, Z_BRD + 12)),
+        ("Upload, switch on, send C|all 9 servos go to 90 deg", (g.BOARD_CX, 0, Z_BRD + 12)),
     ], az=-90, el=62)
 
     # ------------------------------------------------------------------ 8. fit the thighs

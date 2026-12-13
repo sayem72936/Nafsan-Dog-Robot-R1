@@ -48,11 +48,11 @@ shins are identical, so you print 4 of each.
 
 - **Honeycomb:** the side walls and the roof have honeycomb holes, the same pattern as NAFSAN Robot 1 (5.2 mm hexagons, 2.4 mm webs).
   You can see the electronics inside. The parts stay light, and they still print without supports.
-- **Studs that fit LEGO® bricks:** 2 on the roof, 2 on the front and 2 on the back, standard 4.8 mm studs on the standard 8 mm brick grid.
-  Under the body, behind the battery, are 2 matching **sockets** that take the studs of a brick from below.
+- **Studs that fit LEGO® bricks: 2 × 4 on top, 2 × 4 underneath.** 8 studs (2 × 4) on the roof, between the two text lines, plus 2 on the front and 2 on the back, all standard 4.8 mm studs on the standard 8 mm brick grid.
+  Under the body, in front of the battery and beside the buck converter, are 8 matching **sockets** (2 × 4) that take the studs of a 2 × 4 brick or plate from below.
   (Studs pointing down can't print, because the floor lies on the print bed.)
-  Clip on LEGO® bricks, plates or beams to build your own extensions: a rider, a sensor holder, a trailer hitch, a nameplate.
-  `check_fit.py` checks that a 1 × 2 brick on any of the 4 spots stays clear of the legs, head and tail through their whole range.
+  Eight points hold far better than two, so you can build bigger things on the dog: a rider, a sensor holder, a cargo box, a trailer hitch, a nameplate.
+  `check_fit.py` checks that a 2 × 4 brick on the roof or in the sockets, and a 1 × 2 brick on the front or back, stays clear of the legs, head and tail through their whole range.
 
 | Walking | Sitting |
 |---|---|
@@ -127,7 +127,7 @@ your slicer allows per-object settings). No supports, no brim needed.
 - The "NAFSAN / DOG R1" lettering is engraved 0.8 mm into the roof. Fill it with white paint or a paint marker.
 - The honeycomb holes in the side walls have flat tops (3 mm bridges), so they print without supports. The front and back
   The studs print lying sideways. They come out fine, but if yours are rough on top, a quick sand gives a smoother click.
-- Studs too tight or too loose on LEGO® bricks? Change `STUD_D` (default 4.85 mm) in `CAD/dog_generator.py` by ±0.05 mm.
+- Studs too tight or too loose on LEGO® bricks? Change `STUD_D` (default 4.85 mm) in `CAD/lego.py` by ±0.05 mm. Sockets: `SOCKET_D` (default 5.0 mm) by ±0.1 mm.
 - Smaller printer? Use `STL/single_parts/` (the biggest part, the chassis, is 128 × 66 mm).
 
 ### Printing in three colours (blue, orange, translucent) on a 220 × 220 mm bed
@@ -319,22 +319,43 @@ the knee end pointing out. Fix with the 2 ear screws. Make all 4 the same.
    brown on **G**): front-left hip D2, knee D3 · front-right hip D4, knee D5 · rear-left hip D6,
    knee D7 · rear-right hip D8, knee D9 · neck D10. The knee servo cables come in through the
    notches at the top of the side walls. Do not fit the thighs and shins yet.
-2. **Upload the sketch** (section 7). Switch on. All 9 servos go to 90° and the dog chirps twice.
-   Leave it switched on for steps 8 and 9.
+2. **Upload the sketch** (section 7). Switch on. The dog chirps and the servos move to the
+   **stand** pose. This is **not** the position for fitting the legs. If you fit them now, they
+   point in odd directions later.
+3. **Set every servo to 90°.** Keep the USB cable plugged in and open the Serial Monitor at
+   **9600 baud**. Type `C` and press Enter. (If the HC-05 is already connected, you can tap
+   **CALIBRATE** in the app instead.) All 9 servos turn to **90°**, the middle of their travel, and
+   stay there.
+4. Leave the dog switched on until the head is fitted (step 10). Do not turn any servo shaft by hand.
+   If the dog switches off or resets, send `C` again before you fit the next leg.
 
-### Step 8: Fit the thighs (power ON)
+![What 90° means on an SG90 servo](Images/guide/guide_07_servo_90.png)
+
+**Why the sketch sets 90° for you:** 90° is halfway between the servo's two ends. You can't see it by
+looking at the servo: the shaft looks the same at every angle, and a horn fits on in any direction.
+So never turn the shafts yourself. Send `C`, then fit each part so that, with every servo at 90°:
+
+- each **thigh** points **straight down**,
+- each **shin** points **straight forward**, level with the floor,
+- the **head** looks **straight ahead**.
+
+The horn can only sit on a spline tooth (about 15° apart), so pick the closest one. You fix the last
+few degrees later with `TRIM` (section 8).
+
+### Step 8: Fit the thighs (power ON, servos at 90°)
 
 ![Step 8: thighs](Images/guide/guide_08_thighs.png)
 
-**Lift the dog onto a box** so the legs hang free. Press a horn into the pocket on the inner face of
+**Lift the dog onto a box** so the legs hang free. Check that you have sent `C` (step 7) and the
+servos are holding still at 90°. Press a horn into the pocket on the inner face of
 each thigh and push it onto the hip servo's shaft so the thigh points **straight down**. Turn the horn
 one spline tooth at a time until it is as close as possible. Fix with the horn screw from the outside.
 
-### Step 9: Fit the shins (power still ON)
+### Step 9: Fit the shins (power still ON, servos at 90°)
 
 ![Step 9: shins](Images/guide/guide_09_shins.png)
 
-Press a horn into each shin's pocket and push it onto the knee servo's shaft so the shin points
+Do not move the thighs or switch off. Press a horn into each shin's pocket and push it onto the knee servo's shaft so the shin points
 **straight forward**, level with the floor. Fix with the horn screw. When the dog stands up, the
 knees bend backwards like a real dog's.
 
@@ -344,8 +365,9 @@ knees bend backwards like a real dog's.
 
 Plug the 4 jumper wires onto the HC-SR04 pins. Slide the HC-SR04 into the head **from the back**,
 pins down, eyes into the 2 holes, until it stops. Hold it with a zip tie through the 2 side slots.
-Press the neck horn into the pocket under the chin, set the head on the neck servo **facing forward**
-and fix it with the horn screw (the screwdriver goes through the hole in the top of the head). Leave
+With the neck servo still at 90° (send `C` again if the dog was switched off), press the neck horn
+into the pocket under the chin, set the head on the neck servo **facing straight forward** and fix it
+with the horn screw (the screwdriver goes through the hole in the top of the head). Leave
 a loose loop in the 4 wires so the head can turn ±70°.
 
 ### Step 11: Roof on
@@ -489,6 +511,7 @@ python build_aia.py            # phone app -> NafsanDog_Controller.aia
 | Upload fails | Unplug the HC-05 TXD wire. Try the other Nano processor option. |
 | Nano resets when the legs move or the tail starts, servos twitch | The servos need the buck's 5 V (3 A+) and the capacitor. Check the diode across the tail motor. Check that all grounds are joined. Charge the cells. |
 | No response from the app | HC-05 TXD → D0, RXD → D1 through the divider. Baud 9600. Its LED blinks slowly once connected. |
+| Legs point in odd directions after switch-on | The legs were fitted when the servos were not at 90°. Send `C`, take out the horn screws and refit each leg as in steps 8 and 9 (thigh down, shin forward). Then run the joint test (section 8). |
 | A leg moves the wrong way | Run the joint test (`!`) and flip that joint's `DIR` sign (section 8). |
 | Walks in circles / a leg drags | Check the trims (section 8). In calibrate pose all thighs straight down, all shins level. |
 | Sags, can't stand up, servos hot | Use MG90S servos for the legs. Lower the body (`u`). Check the battery is charged. |
