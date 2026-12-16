@@ -260,7 +260,7 @@ def main():
     t(bx0 + 18, by0 + 20, "SERVO MAP  ·  BRANDING (20)", 16, "start", "bold", "#e65100")
     pins = "  ·  ".join(f"{kk} hip {a} / knee {b}" for kk, (a, b) in PIN.items())
     notes = [f"Servo plugs on the S-V-G headers:  {pins}  ·  neck D10",
-             "Eyes TRIG D11 / ECHO D12 · tail motor A0 (through the transistor) · buzzer A1 · battery sense A6.",
+             "Eyes TRIG D11 / ECHO D12 · tail motor on a DRV8833 (IN1 A0, IN2 A2) · buzzer A1 · battery sense A6.",
              f"Joint limits (checked by check_fit.py): thigh {cf.HIP_RANGE[0]:.0f}° … +{cf.HIP_RANGE[1]:.0f}° "
              f"(rear ≤ {cf.REAR_HIP_MAX:.0f}°), knee {cf.KNEE_RANGE[0]:.0f}° … {cf.KNEE_RANGE[1]:.0f}°.",
              "All 4 thighs and all 4 shins are identical: no left / right versions. Fill the engraving with paint."]

@@ -8,7 +8,7 @@ hand. It runs on an **Arduino Nano on a Nano expansion board**, moves on **9 hob
 leg + 1 for the neck), wags a tail with a **yellow TT gear motor**, sees with an **HC-SR04** (the
 eyes in its head) and is driven from an **Android phone over Bluetooth**.
 
-Everything is made from basic hobby parts: SG90 / MG90S servos, a TT motor, an HC-05 (or HM-10), an HC-SR04,
+Everything is made from basic hobby parts: SG90 / MG90S servos, a TT motor with a DRV8833 driver, an HC-05 (or HM-10), an HC-SR04,
 2 × 18650 cells and a 5 V buck converter.
 
 ![The dog trotting with its tail wagging (from the animation)](Images/dog_animation_preview.gif)
@@ -38,7 +38,7 @@ Each leg has two servos, like a real dog's shoulder and elbow:
 
 A **neck servo** in the roof turns the head left and right, so the HC-SR04 eyes can look around.
 A **TT gear motor** under the roof turns a small crank. Its pin runs in a slot in the tail lever,
-so the tail wags ±19° while the motor spins one way. The motor is switched by an NPN transistor on A0.
+so the tail wags ±19° while the motor spins one way. A small **DRV8833** motor driver module, run from A0, switches the motor.
 
 Walking uses a **trot** (diagonal legs step together, faster) or a **walk** (one leg at a time,
 slower but steadier). You switch between them in the app. All 4 thighs are identical and all 4
@@ -85,9 +85,8 @@ All the electronics, drawn to scale with the colours and markings of the real pa
 | 8 | **MG90S** metal-gear micro servo (recommended) or SG90, each with its single-arm horn and screws | The legs carry the whole dog. **MG90S is strongly recommended** for all 8 leg servos; SG90 plastic gears strip and sag. |
 | 1 | SG90 micro servo | Neck (light load, SG90 is fine) |
 | 1 | TT gear motor (yellow, 3–6 V, 1:48), straight or single-shaft | The tail |
-| 1 | NPN transistor: S8050, 2N2222 or TIP120 | Switches the tail motor |
-| 1 | Diode 1N4007, 1N4148 or 1N5819 | Across the tail motor |
-| 1 + 1 + 1 | 1 kΩ (base) + 1 kΩ + 2 kΩ resistors | Transistor base, HC-05 RX divider (**needed**) |
+| 1 | **DRV8833** dual motor driver module (small red 2 × 6-pin board) | Drives the tail motor (only channel 1 is used) |
+| 1 + 1 | 1 kΩ + 2 kΩ resistors | HC-05 RX divider (**needed**) |
 | 1 | Bluetooth module: **HC-05 / HC-06** (Android only) **or HM-10** (iPhone and Android) | |
 | 1 | HC-SR04 ultrasonic sensor | The eyes |
 | 1 | 2 × 18650 battery holder + 2 × 18650 cells | 7.4 V |
@@ -206,24 +205,27 @@ V / G pins of the headers they plug into, so almost every connection is a plug o
 | HC-05 VCC / GND | D0 V / D0 G | |
 | HC-05 **TXD** | **D0 S (RX)** | |
 | HC-05 **RXD** | **D1 S (TX) through a divider** | D1 S → 1 kΩ → RXD, and RXD → 2 kΩ → D1 G (5 V → 3.3 V) |
-| **Tail motor driver** | A0 S / V / G | A0 S → 1 kΩ → transistor **base**. A0 G → **emitter**. A0 V (5 V) → motor **+**. Motor **–** → **collector**. Diode across the motor, band towards +. |
+| DRV8833 **IN1** / **VCC** / **GND** | A0 S / A0 V / A0 G | 3 jumper wires from the A0 header (5 V powers the module and the motor) |
+| DRV8833 **IN2** | A2 S | The sketch keeps it LOW, so the motor turns one way |
+| Tail TT motor | DRV8833 **OUT1** / **OUT2** | Either way round: the tail wags whichever way the motor turns |
 | Buzzer + / – | A1 S / A1 G | Optional |
 | Battery + (after the switch) | 10 kΩ → **A6** → 10 kΩ → GND | Optional: battery voltage in the app |
 
 **HM-10 instead of the HC-05 (for iPhones):** connect it exactly the same way: the same four wires on the same pins, with the same divider on RXD, at the same 9600 baud. The Arduino code doesn't change. Choose an HM-10 (or a BT05 / JDY-08 clone) on a breakout board marked VCC 3.6–6 V, so it can run from 5 V.
 
 
-**Tail motor driver, step by step.** Never wire the TT motor straight to an Arduino pin: it draws
-far more current than a pin can give. Solder the small circuit on the motor's wires and cover it with heat-shrink:
+**Tail motor driver (DRV8833).** Never wire the TT motor straight to an Arduino pin: it draws far
+more current than a pin can give. The DRV8833 module does the switching and has its own protection,
+so no transistor, resistor or diode is needed:
 
 ```
- A0 S ──[1 kΩ]──► B   NPN (S8050 / 2N2222 / TIP120)
- A0 G ──────────► E
- A0 V (5 V) ──► motor +       motor – ──► C
- diode (1N4007): band (cathode) on motor +, other end on motor –
+ A0 S ──► IN1        A0 V (5 V) ──► VCC        OUT1 ──► TT motor
+ A2 S ──► IN2        A0 G ──────► GND         OUT2 ──► TT motor
+ EEP and ULT stay free
 ```
 
-Check your transistor's E-B-C order in its datasheet: it differs between types. A TIP120 is B-C-E.
+Most DRV8833 boards switch themselves on. If the motor never turns, link **EEP to VCC** with a short
+jumper (some boards have no pull-up on EEP).
 
 Label each servo cable (FL-H, FL-K, … NECK) before you build the legs. It saves a lot of guessing.
 
@@ -242,6 +244,7 @@ and **a box or a stack of books about 8 cm high** to lift the dog while you fit 
 | Buck converter | Under the floor, in front of the battery | Foam tape |
 | Nano + expansion board | On the 4 floor pads, USB to the rear | Foam tape |
 | Buzzer | On the floor, rear right | Double-sided tape |
+| DRV8833 (tail motor driver) | On the floor at the rear, just left of the buzzer, pins up | Foam tape |
 | Roof cover (printed, orange) | On top, the neck at the front | 4 × M3 × 10 into the corner posts |
 | TT gear motor | Under the roof at the rear, shaft up through the big hole | 2 × M3 × 25 from the top + 2 nuts |
 | Neck servo (SG90) | In the roof's front window, from the top, shaft up | 2 ear screws |
@@ -275,13 +278,14 @@ held by 2 velcro straps through the 4 slots. **Set the buck converter to 5.0 V b
 anything to it**, then stick it with foam tape in front of the battery. The power wires go up
 through the hole in the floor.
 
-### Step 3: Nano expansion board and buzzer
+### Step 3: Nano expansion board, buzzer and motor driver
 
 ![Step 3: board](Images/guide/guide_03_board.png)
 
 Stick the expansion board on the 4 raised pads with foam tape, Nano USB towards the rear (it reaches
 the hole in the back wall, so you can upload without opening the dog). The straps pass under the
-board. Stick the buzzer on the floor, rear right.
+board. Stick the buzzer on the floor, rear right. Stick the **DRV8833** on the floor just left of the
+buzzer, pins up, with foam tape. Keep its plugs low: the tail motor hangs above it once the roof is on.
 
 ### Step 4: Under the roof
 
@@ -374,7 +378,7 @@ a loose loop in the 4 wires so the head can turn ±70°.
 
 ![Step 11: roof](Images/guide/guide_11_roof.png)
 
-Wire the switch, the HC-05, the tail driver and the eyes (section 5). Put the roof on with the head
+Wire the switch, the HC-05, the eyes and the tail motor (into the DRV8833's OUT1 / OUT2) (section 5). Put the roof on with the head
 at the front and fix it with 4 × M3 × 10 into the corner posts.
 
 ![Finished robot](Images/guide/guide_12_finished.png)
@@ -492,14 +496,14 @@ cd ../PhoneApp
 python build_aia.py            # phone app -> NafsanDog_Controller.aia
 ```
 
-**What `check_fit.py` tests (112 checks, all passing, see `CAD/check_fit_report.txt`):**
+**What `check_fit.py` tests (118 checks, all passing, see `CAD/check_fit_report.txt`):**
 
 - **Parts:** every printed part is one solid piece.
 - **Servos:** all 9 servos fit their windows with 0.3 mm clearance, can be pushed in, and every ear screw lines up with a solid pilot hole.
 - **Horns:** each horn fits its pocket, has no more than 0.45 mm play and is locked against turning. Every horn screw can be reached with a screwdriver.
 - **Roof, motor and tail:** the roof screws line up with the corner posts, the TT motor and its screws fit and clear the board, the crank pin drives the tail through a full turn with the tail clear of the roof, and the pivot screw grips the boss.
 - **Head:** the HC-SR04 (with its plugs) slides into the head and is held there, the eyes stick out of their holes, and the zip tie fits.
-- **Assembly:** nothing clashes in the assembled dog (servos, battery, buck, board and plugs, switch, HC-05, motor, screws). Run with 3 board sizes: 60 × 56, 69 × 54 and 53 × 42 mm.
+- **Assembly:** nothing clashes in the assembled dog (servos, battery, buck, board and plugs, DRV8833 and its plugs, switch, HC-05, motor, screws). Run with 3 board sizes: 60 × 56, 69 × 54 and 53 × 42 mm.
 - **Motion:** each leg moves through its whole firmware range without hitting the body or its own servo; neighbouring legs never touch each other; the head turns ±70° and the tail makes a full cycle without hitting anything.
 - **Brick studs:** the studs are the standard brick size on the 8 mm grid, and a 1 × 2 brick on the roof, front, back or under the body sits flat and stays clear of the battery, head, tail and all 4 legs through their whole range.
 - **Standing and the sketch:** all 4 feet on the ground, 33 mm clearance, the sketch's geometry and joint limits match the model, the walking path at every speed and body height stays inside the tested range, every trick key-frame is reachable, sitting tilts nose-up, lying puts the belly down, and the dog stays balanced on 3 legs while giving the paw.
@@ -509,13 +513,13 @@ python build_aia.py            # phone app -> NafsanDog_Controller.aia
 | Problem | Fix |
 |---|---|
 | Upload fails | Unplug the HC-05 TXD wire. Try the other Nano processor option. |
-| Nano resets when the legs move or the tail starts, servos twitch | The servos need the buck's 5 V (3 A+) and the capacitor. Check the diode across the tail motor. Check that all grounds are joined. Charge the cells. |
+| Nano resets when the legs move or the tail starts, servos twitch | The servos need the buck's 5 V (3 A+) and the capacitor. Check that all grounds are joined. Charge the cells. |
 | No response from the app | HC-05 TXD → D0, RXD → D1 through the divider. Baud 9600. Its LED blinks slowly once connected. |
 | Legs point in odd directions after switch-on | The legs were fitted when the servos were not at 90°. Send `C`, take out the horn screws and refit each leg as in steps 8 and 9 (thigh down, shin forward). Then run the joint test (section 8). |
 | A leg moves the wrong way | Run the joint test (`!`) and flip that joint's `DIR` sign (section 8). |
 | Walks in circles / a leg drags | Check the trims (section 8). In calibrate pose all thighs straight down, all shins level. |
 | Sags, can't stand up, servos hot | Use MG90S servos for the legs. Lower the body (`u`). Check the battery is charged. |
-| Tail doesn't wag | Check the transistor's E-B-C order and the 1 kΩ on the base. Test: send `W`. The pivot screw may be too tight. |
+| Tail doesn't wag | Check IN1 on A0 S, IN2 on A2 S, VCC / GND on A0 V / G, and the motor on OUT1 / OUT2. Still nothing? Link the DRV8833's EEP to VCC. Test: send `W`. The pivot screw may be too tight. |
 | Eyes always read 0 or -- | TRIG on D11, ECHO on D12, VCC and GND the right way round. Check the wires didn't pull out when the head turned. |
 | Slips on smooth floors | Add rubber tips to the feet. Use the walk gait and a slower speed. |
 | The app can't find the HM-10 | Turn Bluetooth on, and on Android also allow "Nearby devices" (on older phones, Location). The module shows as **HMSoft**, **BT05** or **JDY-08**; don't pair it in Settings. Its LED blinks while waiting and stays on once connected. |

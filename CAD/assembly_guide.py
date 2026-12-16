@@ -162,7 +162,7 @@ def roof(tail=True, with_head=False):
 
 
 def inside_parts():
-    return chassis() + hip_servos() + hwc("battery", "buck", "board", "buzzer")
+    return chassis() + hip_servos() + hwc("battery", "buck", "board", "buzzer", "drv", "drv_plugs")
 
 
 def main():
@@ -220,13 +220,15 @@ def main():
 
     # ------------------------------------------------------------------ 3. board
     lift = 28.0
-    it = chassis() + hip_servos() + hwc("battery", "buck", "buzzer") + shift(hwc("board"), (0, 0, lift))
-    shot(it, "guide_03_board.png", "Step 3 - Nano expansion board and buzzer", [
+    it = chassis() + hip_servos() + hwc("battery", "buck", "buzzer") + shift(hwc("board"), (0, 0, lift)) \
+        + shift(hwc("drv", "drv_plugs"), (0, 0, 62))
+    shot(it, "guide_03_board.png", "Step 3 - Nano expansion board, buzzer and motor driver", [
         ("Expansion board + Nano|foam tape on the 4 pads", (g.BOARD_CX + 10, -15, Z_BRD + lift + 2)),
         ("USB + DC jack to the REAR|USB reaches the hole in the back wall", (x0b, 0, Z_BRD + lift + 6)),
         ("S-V-G servo headers|D2..D10 for the 9 servos", (x0b + 20, g.BOARD[1] / 2 - 4, Z_BRD + lift + 24)),
         ("USB hole", (-g.BODY_X, 0, 20)),
         ("Buzzer (optional)|double-sided tape", (g.BUZZER[0], g.BUZZER[1], g.FLOOR_T + 9)),
+        ("DRV8833 tail motor driver|foam tape on the floor, rear left|pins UP", (g.DRV[0], g.DRV[1] + 4, g.FLOOR_T + 62 + 4)),
         ("4 raised pads|the straps pass under the board", (26, -12, g.FLOOR_T + g.PAD_H)),
     ], az=-35, el=34)
 

@@ -75,13 +75,11 @@ def layout():
     add(k.jumpers([(205, 32, 30), (34, 34, 36), (244, 196, 30), (40, 150, 70), (40, 100, 210), (236, 236, 236)],
                   length=100, bend=8), 0, 38, -40)
     labels.append(("Jumper wires", "Dupont F-F", (38, -62)))
-    add(k.transistor(), 0, 118, -28)
-    labels.append(("S8050", "", (118, -62)))
-    add(k.diode(), 90, 138, -36)
-    labels.append(("1N4007", "", (138, -78)))
-    for j, (val, x) in enumerate((("1k", 154), ("1k", 162), ("2k", 170), ("10k", 178), ("10k", 186))):
+    add(k.drv8833(), 0, 122, -34)
+    labels.append(("DRV8833", "tail motor driver", (122, -62)))
+    for j, (val, x) in enumerate((("1k", 162), ("2k", 170), ("10k", 178), ("10k", 186))):
         add(k.resistor(val), 90, x, -36)
-    labels.append(("Resistors", "1k 1k 2k 10k 10k", (176, -62)))
+    labels.append(("Resistors", "1k 2k 10k 10k", (176, -62)))
     return items, labels
 
 

@@ -7,7 +7,7 @@
                                             KNEE bends the leg)
               1 x SG90 neck servo (turns the head)
               HC-SR04 ultrasonic "eyes" in the head
-              TT gear motor + crank = wagging tail (NPN transistor on A0)
+              TT gear motor + crank = wagging tail (DRV8833 module: IN1 A0, IN2 A2)
               HC-05 / HC-06 Bluetooth on the hardware serial port (D0/D1)
               passive buzzer (bark), battery voltage divider 10k/10k on A6
               2 x 18650 + 5 V buck converter (3 A or more) on the servo rail
@@ -43,7 +43,8 @@ const uint8_t SERVO_PIN[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
 const uint8_t TRIG = 11;
 const uint8_t ECHO = 12;
 const uint8_t STATUS_LED = 13;    // the Nano's own LED (the D13 header only feeds 5 V in)
-const uint8_t TAIL_PIN = A0;      // -> 1 kOhm -> NPN transistor base -> TT motor
+const uint8_t TAIL_PIN = A0;      // -> DRV8833 IN1  (OUT1 / OUT2 -> TT motor)
+const uint8_t TAIL_PIN2 = A2;     // -> DRV8833 IN2  (kept LOW: the motor turns one way)
 const uint8_t BUZZER = A1;
 const uint8_t BATT_PIN = A6;      // optional: battery+ -> 10k -> A6 -> 10k -> GND
 
@@ -257,7 +258,10 @@ void stopAll() {
   panTgt = 0;
 }
 
-void tail(bool on) { digitalWrite(TAIL_PIN, on ? HIGH : LOW); }
+void tail(bool on) {                                       // DRV8833: IN1 HIGH + IN2 LOW = run, both LOW = coast
+  digitalWrite(TAIL_PIN2, LOW);
+  digitalWrite(TAIL_PIN, on ? HIGH : LOW);
+}
 
 // ---------------- gait ----------------
 float smooth(float s) { return 0.5 - 0.5 * cos(PI * s); }   // 0..1 eased
@@ -430,6 +434,7 @@ void setup() {
   pinMode(ECHO, INPUT);
   pinMode(BUZZER, OUTPUT);
   pinMode(TAIL_PIN, OUTPUT);
+  pinMode(TAIL_PIN2, OUTPUT);
   pinMode(STATUS_LED, OUTPUT);
   tail(false);
   randomSeed(analogRead(A7));

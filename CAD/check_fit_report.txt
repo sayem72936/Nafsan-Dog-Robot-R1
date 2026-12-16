@@ -66,10 +66,13 @@ NAFSAN DOG R1 - fit and collision tests
 3. Assembled robot
   OK   assembled robot (60 x 56 mm board): no clashes between body, cover, servos, motor, battery, boards, screws
   OK   board clears the parts hanging under the roof (60 x 56 mm board)  1.9 mm
+  OK   DRV8833 and its plugs clear the board, buzzer, hip servos and tail motor (60 x 56 mm board)  0.9 mm
   OK   assembled robot (69 x 54 mm board): no clashes between body, cover, servos, motor, battery, boards, screws
   OK   board clears the parts hanging under the roof (69 x 54 mm board)  2.0 mm
+  OK   DRV8833 and its plugs clear the board, buzzer, hip servos and tail motor (69 x 54 mm board)  0.9 mm
   OK   assembled robot (53 x 42 mm board): no clashes between body, cover, servos, motor, battery, boards, screws
   OK   board clears the parts hanging under the roof (53 x 42 mm board)  1.8 mm
+  OK   DRV8833 and its plugs clear the board, buzzer, hip servos and tail motor (53 x 42 mm board)  0.9 mm
   OK   switch sits in the roof hole (only its rim touches the roof)
 4. Motion (whole firmware range)
   OK   leg FL: whole range (70 poses) clear of the body, its own servos and parts  worst 0.00 mm3 
@@ -120,5 +123,5 @@ NAFSAN DOG R1 - fit and collision tests
   OK   lying down: the belly (battery) comes down to the floor  0.0 mm
   OK   giving the paw: body centre stays inside the 3 standing feet  margin 6.0 mm
 
-115/115 checks passed
+118/118 checks passed
 ALL CHECKS PASSED

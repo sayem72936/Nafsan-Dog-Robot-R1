@@ -144,6 +144,7 @@ STRAP_X = 14.0
 BUCK = (34.0, 56.0, -8.5, 8.5)               # under the floor, in front of the battery
 HC05 = (-10.0, 17.0, -27.0, -14.0)           # stuck under the roof (x0, x1, y0, y1)
 BUZZER = (-46.0, -10.0, 6.0)
+DRV = (-50.5, 6.5, 18.5, 16.5)              # DRV8833 tail-motor driver: foam tape on the floor (x, y, size x, size y)
 
 # ---- derived ----
 CASE_X0, CASE_X1 = -(SV_L - SV_SHAFT_END), SV_SHAFT_END
@@ -728,6 +729,8 @@ def hw_static():
               box(x1h, x1h + 14, y0h + 2, y1h - 2, WALL_H - 3.5, WALL_H - 0.5)))
     bxz, byz, brz = BUZZER
     H.append(("buzzer", cyl_z(bxz, byz, FLOOR_T, FLOOR_T + 9, brz)))
+    for n, m in drv8833():
+        H.append((n, m))
     H.append(("cover_screws", union([cyl_z(x, y, WALL_H - 10, TOP, 1.5) + cyl_z(x, y, TOP, TOP + 2.0, 2.75)
                                      for x, y in POSTS])))
     for n, m in tt_motor():
@@ -744,6 +747,17 @@ def hw_static():
     for leg in LEGS:
         H.append((f"hipservo_{leg}", apply(servo_body(), T_hip_servo(leg))))
     return H
+
+
+def drv8833():
+    """The DRV8833 board (red, 2 x 6 header pins up) with its Dupont plugs, on 1 mm of foam tape."""
+    x, y, w, d = DRV
+    z0 = FLOOR_T + 1.0
+    pcb = box(x - w / 2, x + w / 2, y - d / 2, y + d / 2, z0, z0 + 1.6) + \
+        box(x - 3.0, x + 3.0, y - 2.5, y + 2.5, z0 + 1.6, z0 + 2.6)
+    plugs = union([box(x - 7.6, x + 7.6, y + s * (d / 2 - 1.6) - 1.27, y + s * (d / 2 - 1.6) + 1.27,
+                       z0 + 1.6, z0 + 4.1 + 14.0) for s in (-1, 1)])
+    return [("drv", pcb), ("drv_plugs", plugs)]
 
 
 def leg_assembly(leg, a1=None, k=None):
@@ -882,7 +896,8 @@ ORANGE, DARK, GREY, BLUE, BLACK, GREEN = (255, 120, 20), (55, 60, 72), (200, 205
 YELLOW, SILVER, WHITE = (250, 200, 40), (190, 195, 200), (240, 240, 240)
 HW_COL = {"battery": (60, 120, 200), "buck": GREEN, "board": (20, 90, 160), "switch": BLACK, "hc05": (30, 100, 190),
           "buzzer": BLACK, "cover_screws": GREY, "tt_gearbox": YELLOW, "tt_can": SILVER, "tt_shaft": WHITE,
-          "tt_screws": GREY, "tt_nuts": GREY, "pivot_screw": GREY, "neckservo": BLUE}
+          "tt_screws": GREY, "tt_nuts": GREY, "pivot_screw": GREY, "neckservo": BLUE,
+          "drv": (190, 32, 38), "drv_plugs": BLACK}
 PART_COL = {"chassis": DARK, "cover": ORANGE, "head": ORANGE, "thigh": DARK, "shin": ORANGE, "crank": DARK,
             "tail": ORANGE, "kneeservo": BLUE, "sr04": (30, 100, 190)}
 

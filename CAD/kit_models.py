@@ -587,6 +587,26 @@ def buzzer():
     return clean(it)
 
 
+DRV_RED = (196, 30, 36)
+
+
+def drv8833():
+    """Red DRV8833 dual motor driver module (19 x 17 mm), 2 x 6 header pins up. PCB underside z = 0."""
+    L, Wd, z0 = 19.0, 17.0, 0.0
+    zt = z0 + 1.6
+    it = [I(pcb(-L / 2, L / 2, -Wd / 2, Wd / 2, z0, 1.6, 0.8), DRV_RED, "pcb", True, 30)]
+    it.append(I(box(-2.5, 2.5, -3.0, 3.0, zt, zt + 1.0), BLACK))                     # the DRV8833 chip
+    for x in (-L / 2 + 1.6, L / 2 - 1.6):
+        it.append(I(box(x - 1.27, x + 1.27, -7.62, 7.62, zt, zt + 2.5), BLACK))       # header bases
+        it.append(I(pin_row(6, 2.54, -6.35, x, zt, zt + 8.5, axis="y"), GOLD, "gold"))
+    for k, s_ in enumerate(["IN1", "IN2", "IN3", "IN4", "EEP", "ULT"]):
+        it.append(I(text_top(s_, 0.9, -L / 2 + 4.2, -6.35 + k * 2.54, zt, tracking=0.02), SILK, "matte", False))
+    for k, s_ in enumerate(["OUT1", "OUT2", "OUT3", "OUT4", "GND", "VCC"]):
+        it.append(I(text_top(s_, 0.9, L / 2 - 5.4, -6.35 + k * 2.54, zt, tracking=0.02), SILK, "matte", False))
+    it.append(I(text_top("DRV8833", 1.3, -4.2, -6.4, zt, tracking=0.02), SILK, "matte", False))
+    return clean(it)
+
+
 def transistor():
     """TO-92 lying on its back (flat face up), legs towards -y."""
     body = cyl_z(0, 0, 0, 4.8, 2.4, 40) ^ box(-5, 5, -5, 1.0, -1, 10)

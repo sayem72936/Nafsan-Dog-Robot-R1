@@ -80,7 +80,7 @@ SV_ROWS = {"S": 2.6, "V": 5.14, "G": 7.68}           # digital rows, from the bo
 AN_ROWS = {"S": 53.4, "V": 50.86, "G": 48.32}        # analog rows, from the top edge (bottom of the board)
 D_COL = {f"D{i}": 9.0 + 2.54 * i for i in range(14)}
 A_COL = {f"A{i}": 14.0 + 2.54 * i for i in range(8)}
-USED = {"D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "A0", "A1", "A6"}
+USED = {"D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "A0", "A1", "A2", "A6"}
 
 
 def nano_shield(P):
@@ -226,59 +226,59 @@ EXTRA_DEFS = """<defs>
 <linearGradient id="gNano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6fd9"/><stop offset="1" stop-color="#0d47a1"/></linearGradient>
 <linearGradient id="gServo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1976d2"/><stop offset=".5" stop-color="#42a5f5"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
 <linearGradient id="gBuck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43a047"/><stop offset="1" stop-color="#1b5e20"/></linearGradient>
+<linearGradient id="gDrv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e53935"/><stop offset="1" stop-color="#8e0000"/></linearGradient>
 <linearGradient id="gCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient>
 </defs>"""
 
 
-def npn(cx, cy, r=17):
-    """NPN transistor symbol: base from the right, collector top-left, emitter bottom-left.
-    Returns (collector, base, emitter) lead ends."""
-    e(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#fafafa" stroke="#37474f" stroke-width="2"/>')
-    e(f'<line x1="{cx + 5}" y1="{cy - 10}" x2="{cx + 5}" y2="{cy + 10}" stroke="#263238" stroke-width="3.2"/>')
-    e(f'<line x1="{cx + r}" y1="{cy}" x2="{cx + 5}" y2="{cy}" stroke="#263238" stroke-width="2"/>')
-    e(f'<line x1="{cx + 5}" y1="{cy - 5}" x2="{cx - 8}" y2="{cy - r + 2}" stroke="#263238" stroke-width="2"/>')
-    e(f'<line x1="{cx + 5}" y1="{cy + 5}" x2="{cx - 8}" y2="{cy + r - 2}" stroke="#263238" stroke-width="2"/>')
-    e(f'<path d="M{cx - 8},{cy + r - 2} l1,-8 l6,5 z" fill="#263238"/>')               # emitter arrow (out)
-    text(cx - 14, cy - r + 4, "C", 10, "end", "bold", "#546e7a")
-    text(cx + r + 2, cy - 7, "B", 10, "start", "bold", "#546e7a")
-    text(cx - 14, cy + r, "E", 10, "end", "bold", "#546e7a")
-    return (cx - 8, cy - r + 2), (cx + r, cy), (cx - 8, cy + r - 2)
+# DRV8833 module (red, 2 x 6 pins) - same drawing as the ESP32 / micro:bit diagrams
+DRV_L = ["IN1", "IN2", "IN3", "IN4", "EEP", "ULT"]
+DRV_R = ["OUT1", "OUT2", "OUT3", "OUT4", "GND", "VCC"]
 
 
-def diode_v(x, y0, y1):
-    """Diode lying along a vertical wire, cathode band at the top (y0)."""
-    ym = (y0 + y1) / 2
-    e(f'<rect x="{x - 6}" y="{ym - 13}" width="12" height="26" rx="3" fill="#212121" stroke="#000"/>')
-    e(f'<rect x="{x - 6}" y="{ym - 11}" width="12" height="4" fill="#cfd8dc"/>')
+def drv8833(P):
+    P.open()
+    R(0, 0, 19.0, 17.0, "url(#gDrv)", 0.8, "#7f0000", 0.3)
+    for u in (1.6, 17.4):
+        for j in range(6):
+            v = 2.15 + j * 2.54
+            R(u - 1.27, v - 1.27, 2.54, 2.54, "#1b1b1b", 0.2)
+            R(u - 0.42, v - 0.42, 0.84, 0.84, "#ffca28", 0.1)
+    R(7.0, 5.5, 5.0, 6.0, "#1d1d1d", 0.4)
+    P.close()
+    for j, n in enumerate(DRV_L):
+        P.silk(3.3, 2.15 + j * 2.54, n, 1.15, "#ffffff", "start")
+    for j, n in enumerate(DRV_R):
+        P.silk(15.7, 2.15 + j * 2.54, n, 1.15, "#ffffff", "end")
+    P.silk(9.5, 14.9, "DRV8833", 1.3, "#ffffff")
+    P.pin = {n: P.pt(1.6, 2.15 + j * 2.54) for j, n in enumerate(DRV_L)}
+    P.pin.update({n: P.pt(17.4, 2.15 + j * 2.54) for j, n in enumerate(DRV_R)})
 
 
 def tail_driver():
-    """A0: S -> 1 kOhm -> NPN base; V (5 V) -> motor +; G -> emitter; diode across the motor."""
-    xA0 = B.col["A0"]
+    """DRV8833: A0 S -> IN1, A2 S -> IN2, A0 V / G -> VCC / GND, OUT1 / OUT2 -> TT motor."""
+    xA0, xA2 = B.col["A0"], B.col["A2"]
     bot = B.abot
     xg, xv, xs = xA0 - 8, xA0, xA0 + 8
-    M = Part(556, 1410, 1.6, rot=-90)
+    D = Part(700, 1345, 6.5, rot=180)            # turned round: IN pins on the right, OUT / power on the left
+    drv8833(D)
+    d = D.pin
+    M = Part(700, 1436, 1.6, rot=180)
     tt_motor(M)
     mp, mm = M.pin["+"], M.pin["-"]
-    c, b, em = npn(646, 1330)
-    yb = 1426
-    wire([(xg, bot), (xg, 1222), (540, 1222), (540, yb), (em[0], yb), em], GND)
-    wire([(xv, bot), (xv, 1236), (mp[0], 1236), mp], V5)
-    wire([mm, (mm[0], 1270), (c[0], 1270), c], TAIL)
-    wire([(xs, bot), (xs, 1250), (700, 1250), (700, b[1]), b], TAIL)
-    wire([(608, 1236), (608, 1270)], "#9e9e9e", None, None, 2.6, 2)
-    diode_v(608, 1236, 1270)
-    joint(608, 1236)
-    joint(608, 1270)
-    resistor(700, 1292, False, R1K)
-    text(712, 1292, "1 kΩ", 12, "start", "bold", "#5d4037")
-    text(574, 1376, "TT MOTOR", 10, "middle", "bold", "#5d4a00", rot=-90)
-    text(668, 1366, "TAIL MOTOR DRIVER", 12.5, "start", "bold", darker(TAIL))
-    text(668, 1382, "NPN: S8050 / 2N2222 / TIP120", 11.5, "start", "bold", "#37474f")
-    text(668, 1397, "(check E-B-C on your part)", 11, "start", "normal", "#546e7a")
-    text(668, 1412, "diode 1N4007 / 1N5819 across", 11, "start", "normal", "#546e7a")
-    text(668, 1427, "the motor, band to + (5 V)", 11, "start", "normal", "#546e7a")
+    wire([(xs, bot), (xs, d["IN1"][1]), d["IN1"]], TAIL, None, "dup")
+    wire([(xA2, bot), (xA2, d["IN2"][1]), d["IN2"]], TAIL, None, "dup")
+    wire([(xv, bot), (xv, 1212), (560, 1212), (560, d["VCC"][1]), d["VCC"]], V5, None, "dup")
+    wire([(xg, bot), (xg, 1224), (572, 1224), (572, d["GND"][1]), d["GND"]], GND, None, "dup")
+    wire([d["OUT1"], (548, d["OUT1"][1]), (548, mp[1]), mp], TAIL, "dup", None)
+    wire([d["OUT2"], (534, d["OUT2"][1]), (534, mm[1]), mm], darker(TAIL), "dup", None)
+    text(670, 1418, "TT MOTOR", 9.5, "middle", "bold", "#5d4a00")
+    text(712, 1362, "TAIL MOTOR DRIVER", 12.5, "start", "bold", darker(TAIL))
+    text(712, 1379, "DRV8833, on the floor", 11.5, "start", "bold", "#37474f")
+    text(712, 1395, "EEP / ULT: leave free", 11, "start", "normal", "#546e7a")
+    text(712, 1410, "motor either way round", 11, "start", "normal", "#546e7a")
     plug(B, "A0", {"S": TAIL, "V": V5, "G": GND}, digital=False)
+    plug(B, "A2", {"S": TAIL}, digital=False)
 
 
 def buzzer_a1():
@@ -319,7 +319,7 @@ def dog_map(x0, y0, w, h):
     text(cx + 40, cy - 128, "head: neck servo D10", 13, "start", "bold", "#37474f")
     text(cx + 40, cy - 111, "eyes: HC-SR04 D11 / D12", 13, "start", "normal", "#37474f")
     e(f'<path d="M{cx},{cy + 62} L{cx - 10},{cy + 104}" stroke="#ff6d00" stroke-width="7" stroke-linecap="round"/>')
-    text(cx + 14, cy + 104, "tail: TT motor A0", 13, "start", "bold", "#37474f")
+    text(cx + 14, cy + 104, "tail: DRV8833, A0 / A2", 13, "start", "bold", "#37474f")
     text(cx, cy + 4, "NAFSAN", 12, "middle", "bold", "#fff")
     text(x0 + 20, y0 + h - 52, "Hip servo (in the body wall) swings the thigh forward / back.", 13, "start", "normal", "#37474f")
     text(x0 + 20, y0 + h - 34, "Knee servo (in the thigh) bends the shin.", 13, "start", "normal", "#37474f")
@@ -334,7 +334,7 @@ def legend(x0, y0, w, h):
             (SV_V, "servo cable red → V"), (SV_S, "servo cable orange → S (signal)"),
             (TX, "HC-05 TXD → D0 (RX)"), (RX, "HC-05 RXD ← D1 (TX), via divider"),
             (TRIG, "HC-SR04 TRIG ← D11"), (ECHO, "HC-SR04 ECHO → D12"),
-            (TAIL, "tail: A0 → 1 kΩ → transistor"), (BUZ, "buzzer + ← A1"),
+            (TAIL, "tail: A0 / A2 → DRV8833 IN1 / IN2"), (BUZ, "buzzer + ← A1"),
             (SENSE, "battery sense → A6 (10k / 10k)")]
     half = (len(rows) + 1) // 2
     for i, (c, s) in enumerate(rows):
@@ -355,8 +355,8 @@ def notes(x0, y0, w, h):
              "    between boards: check the letters printed on yours.",
              "3. The HC-05 shares D0 / D1 with USB: unplug it while uploading. Its RXD takes",
              "    3.3 V only: always use the 1 kΩ / 2 kΩ divider (from D1, 2 kΩ to G).",
-             "4. Never wire the TT motor straight to a pin: it needs the transistor, and the",
-             "    diode across it (band towards 5 V) stops spikes from resetting the Nano.",
+             "4. Never wire the TT motor straight to a pin: the DRV8833 switches it. If the",
+             "    motor never turns, link the DRV8833's EEP pin to its VCC pin.",
              "5. All G pins on the board are joined: battery –, buck, sensors share one ground.",
              "6. Grey dots = wires soldered together, covered with heat-shrink.",
              "7. Buzzer and battery sense (A6) are optional. Pins in yellow are the ones used."]

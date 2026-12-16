@@ -244,7 +244,8 @@ EXPECTED = {("chassis", "cover_screws"): "the screws cut their thread in the pos
             ("tt_gearbox", "tt_shaft"): "shaft belongs to the motor",
             ("tt_can", "tt_gearbox"): "parts of the motor",
             ("tt_screws", "tt_nuts"): "nuts on the screws",
-            ("switch", "cover"): "the switch clips into the roof hole (its rim lies on the roof)"}
+            ("switch", "cover"): "the switch clips into the roof hole (its rim lies on the roof)",
+            ("drv", "drv_plugs"): "the plugs sit on the board's pins"}
 
 
 def static_groups(pan=0.0, phi=0.0):
@@ -278,6 +279,10 @@ def static_check():
                bad == 0)
         gap = min(G["board"].min_gap(G[k], 10) for k in ("tt_gearbox", "tt_nuts", "tt_screws", "switch", "hc05"))
         report(f"board clears the parts hanging under the roof ({tag})", gap >= 1.5, f"{gap:.1f} mm")
+        drv = G["drv"] + G["drv_plugs"]
+        gap = min(drv.min_gap(G[k], 10) for k in G if not k.startswith("drv") and k != "chassis")
+        report(f"DRV8833 and its plugs clear the board, buzzer, hip servos and tail motor ({tag})", gap >= 0.8,
+               f"{gap:.1f} mm")
     g.BOARD = (60.0, 56.0)
     g.hw_static.cache_clear()
     G = static_groups()
